@@ -1,0 +1,93 @@
+---
+name: playworks-build
+description: Use when building or deploying the playable ad with Playworks (Luna SDK), checking a change against the hard build constraints, optimizing bundle size, fixing touch input that works in the Editor but not in the browser, configuring asset compression, or running the browser verification checklist — the constraint table (C# 7, no network/async/threads, no runtime camera stack, no stencil Mask/custom UI shaders, no .jslib), EventSystem input module, luna.json compression rules that override Unity import settings, the BuildManager menu, and what to verify in the browser. Use instead of the generic optimize-web skill. Korean triggers — 빌드, 배포, 번들 크기, 용량, 압축, luna.json, 터치 안 됨, 입력, 빌드 제약, 브라우저 확인, Playworks, Luna.
+---
+
+# Playworks (Luna SDK) Build
+
+플레이어블은 Playworks(Luna SDK)로 HTML/ZIP 빌드되어 광고 네트워크에 배포된다. Luna 는 C# 을 JS 로 변환하는
+자체 파이프라인이라 일반 WebGL 빌드와 제약이 다르다 — 공식 `optimize-web` 권고는 적용되지 않는다.
+
+## Scope
+
+- 다루는 것: 빌드 제약 표, 빌드 실행, EventSystem 입력, `luna.json` 에셋 압축, 브라우저 검증 체크리스트.
+- 다루지 않는 것: 광고 생명주기·CTA·`#if UNITY_LUNA` → `playworks-lifecycle`. 대시보드 변수 → `playworks-config`.
+  분석 이벤트 → `playworks-analytics`. 텍스처 변환 결과 재현 → `playworks-asset-conversion`.
+
+**핵심 파일** — 루트 `luna.json` · `Scripts/Editor/BuildManager.cs` · 씬 `EventSystem`(`StandaloneInputModule`)
+
+## Critical Rules
+
+- **번들 2~5MB** (네트워크마다 다름). 텍스처·오디오·폰트가 대부분을 차지한다.
+- 네트워크 요청, 비동기 로드, `Thread`/`Task`/`async`, `PlayerPrefs`/파일 I/O **전부 금지**.
+- **런타임 URP 카메라 스택 조작 불가**, **`[DefaultExecutionOrder]` 미지원**.
+- EventSystem 은 **`Standalone Input Module`**.
+- **에셋 압축은 `luna.json` 이 결정** — Import Settings 변경은 빌드에 반영 안 됨.
+- **에디터 Play 동작 ≠ 빌드 동작** — 입력·압축·Luna API·렌더링·실행 순서 관련 변경은 브라우저 확인까지가 완료다.
+
+## 빌드 제약
+
+| 영역 | 제약 |
+|------|------|
+| 언어 | **C# 7.0** — `async`/`await`, `record`, 패턴 매칭 확장 등 C# 8+ 불가 |
+| 크기 | 텍스처 압축, 불필요 에셋 금지, 오디오는 짧고 모노 |
+| 네트워크 | 런타임 외부 요청(CDN/API) 금지. 모든 에셋은 빌드 시점 포함 |
+| 로드 | `ResourceManager.Load<T>()`(동기)만. 씬은 동기 `SceneManager.LoadScene` |
+| 스레드 | `Thread`/`Task`/`async`/`await` 금지 — 메인 스레드만 |
+| 저장소 | `PlayerPrefs`·파일 I/O 불가 |
+| 실행 순서 | `[DefaultExecutionOrder]`·Script Execution Order 미동작 — Awake 에서 다른 매니저 값을 읽지 않는다 |
+| 카메라 | `cameraStack.Add/Remove` 미동작 → `InGameScene` 에 미리 구성 |
+| 렌더링 | UGUI 스텐실 `Mask`·커스텀 UI 셰이더가 제대로 그려지지 않음. Coffee `UIParticle` 패키지 미지원 → 자체 `Core.UI.UIParticle` |
+| JS | `.jslib` 는 Luna 컴파일러가 dead code 로 제거 |
+| Luna API | `Luna.Unity.*` 는 `#if UNITY_LUNA` (→ `playworks-lifecycle`) |
+| 물리 | 불필요 Rigidbody/Collider 자제 |
+
+## 빌드 실행
+
+에디터 메뉴 **PlayableAds > Build > Set AOS DEV / TEST / REAL Build Settings** 로 심볼을 고른 뒤 **Start AOS Build** (`BuildManager`).
+Playworks 창(Window > Luna/Playworks)에서 빌드하면 산출물은 `LunaTemp/` 아래, 에셋별 크기는 `LunaTemp/stage3/stats.json`(base64 기준).
+
+## EventSystem · 입력
+
+Luna WebGL 입력 브릿지는 **레거시 Input Manager** 기반이라 `InputSystemUIInputModule` 로는 터치가 전달되지 않는다.
+
+1. 씬 `EventSystem` 의 Input Module 을 **`Standalone Input Module`** 로 (`InGameScene` 은 설정돼 있음. 수동 추가분은 확인).
+   공식 MCP: `find_gameobjects`(component `EventSystem`) → `remove_component`/`add_component`.
+2. `Player > Active Input Handling` 은 **"Input Manager (Old)" 또는 "Both"** (`get_player_settings`).
+
+## 에셋 압축 — `luna.json`
+
+Playworks 빌드는 인스펙터 **Import Settings 를 전부 무시**하고 루트 `luna.json` 규칙대로 모든 에셋을 재인코딩한다.
+
+- `luna.json` 은 Playworks Editor(Window > Luna/Playworks)에서 편집하는 편이 안전하다 (창 재오픈 시 수동 편집이 덮어쓰일 수 있음).
+- `Packages/Playworks/config.json` 은 템플릿/디폴트 — 건드리지 않는다.
+- **`format: "png32"` 라도 알파 없는 텍스처는 JPEG 로 나간다** → 결과 예측은 `playworks-asset-conversion`.
+- 폰트 글리프는 `font.alphabet` 으로 제한한다 (→ `playable-localization`).
+
+## 브라우저 검증 체크리스트
+
+빌드 후 브라우저(모바일 에뮬레이션 포함)에서 확인한다. 에디터에서 검증 불가한 항목이다.
+
+- **입력**: 터치로 시작·버튼·드래그가 되는가 (마우스 아닌 터치 이벤트).
+- **생명주기**: 첫 터치에 `GameStarted`, 종료 시 `GameEnded`·엔드카드, CTA 클릭 → 스토어 (`playworks-lifecycle`).
+- **대시보드 변수**: 그룹·라벨이 뜨고 값 변경이 반영되는가. 프리팹을 거쳐 간접 참조된 에셋도 포함됐는가 (`playworks-config`).
+- **렌더링**: 마스크·커스텀 셰이더·`UIParticle`·카메라 스택(UI 오버레이) 이 에디터와 같은가.
+- **SafeArea**: 세로/가로 에뮬레이션에서 여백이 적용되는가.
+- **용량·화질**: 총 번들 크기, `stats.json` 상위 에셋, 텍스처 밴딩 (`playworks-asset-conversion`).
+- **분석**: 투입 경로에 맞는 이벤트가 찍히는가 (`playworks-analytics`).
+
+## Common Pitfalls
+
+- 터치가 전혀 안 먹으면 거의 항상 Input Module 문제다 (에디터에선 마우스로 정상 동작해 놓치기 쉽다).
+- `luna.json` 의 `force*`(`forceUncompressed`/`forceBase64`)는 디버깅 외 켜지 않는다 (용량 폭증).
+- 에디터에서만 맞는 실행 순서(`[DefaultExecutionOrder]`)에 기댄 코드는 빌드에서 조용히 깨진다.
+
+## Verify
+
+- 에디터 사전 점검: `get_player_settings`(Active Input Handling), EventSystem 모듈, 콘솔 에러 0, 금지 API grep.
+- 빌드 후 위 체크리스트.
+
+## References
+
+- [references/luna-json.md](references/luna-json.md) — 텍스처·오디오·메쉬·애니메이션·폰트 필드와 튜닝 가이드
+- `playworks-lifecycle` · `playworks-config` · `playworks-analytics` · `playworks-asset-conversion`

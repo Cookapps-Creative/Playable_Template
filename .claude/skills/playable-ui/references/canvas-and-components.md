@@ -1,0 +1,22 @@
+# 캔버스 · 카메라 스택 · 보조 컴포넌트
+
+## 카메라 스택 (InGameScene 에 미리 구성)
+
+```
+Main Camera (Base)
+  └─ InGameUICamera (Overlay, cullingMask=UI)
+```
+
+- Playworks(Luna) 빌드는 **런타임 카메라 스택 조작이 불가** → `cameraStack.Add/Remove` 를 하는 컴포넌트 도입 금지.
+- 캔버스 `RenderMode` 는 `ScreenSpaceCamera` (CullingMask 적용에 카메라 경유 필요), 대상 카메라는 `InGameUICamera`.
+- 레퍼런스 해상도 `1080 x 1920`.
+- UI 오브젝트·프리팹은 내장 `UI` 레이어(5). 커스텀 Layer/SortingLayer 는 쓰지 않는다 (캔버스 SortingLayer 는 `Default`).
+
+## 보조 컴포넌트
+
+| 컴포넌트 | 용도 |
+|---------|------|
+| `SafeArea` | 노치/펀치홀 대응. 기기 `Screen.safeArea` 와 대시보드 최소 여백(`SafeAreaConfig` 에셋 %: 세로 상/하, 가로 좌우/하)을 비교해 더 안쪽을 적용 — 광고 웹뷰는 safeArea 를 안 주는 경우가 많다. 화면 비율에 따라 `CanvasScaler.matchWidthOrHeight` 를 0(세로 긴 화면)/1(그 외)로 자동 전환 |
+| `FitContentScaler` | 부모 rect 에 맞춰 **scale 만** uniform fit. `AspectRatioFitter` 와 달리 고정 크기 자식이 튀어나오지 않음 |
+| `TweenButton` | `Button` 확장. 누를 때 스케일 트윈 피드백 (`transition = None` 으로 자동 전환) |
+| `TMPGradientOffset` | TMP 텍스트 전체 폭/높이 기준으로 이어지는 정점 색 그라데이션 (TMP 내장 Gradient 는 글자마다 끊김). `offset`/`scale` 로 조절 — 데미지 텍스트 등 |
