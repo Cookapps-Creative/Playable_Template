@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -170,7 +171,20 @@ namespace Core.UI
             if (uiObjPrefab == null)
                 return null;
 
-            return Instantiate(uiObjPrefab).GetComponent<BaseUI>();
+            return Instantiate(uiObjPrefab, UIRootTransform, false).GetComponent<BaseUI>();
+        }
+
+        private IEnumerator RefreshSortingNextFrame(BaseUI ui)
+        {
+            yield return null;
+            if (ui == null || !ui.gameObject.activeInHierarchy) yield break;
+
+            foreach (var canvas in ui.GetComponentsInChildren<Canvas>())
+            {
+                if (!canvas.enabled) continue;
+                canvas.enabled = false;
+                canvas.enabled = true;
+            }
         }
 
         // 직접 비활성화됐거나 파괴된 UI 를 목록에서 뺀다
@@ -178,5 +192,31 @@ namespace Core.UI
         {
             _openUIs.RemoveAll(ui => ui == null || !ui.gameObject.activeSelf);
         }
+        
+        #region Optimization
+
+        /// <summary>
+        /// 열기 전에 미리 만들어 닫힌 상태로,
+        /// 첫 OpenUI의 생성 비용을 한가한 시점에 진행할 수 있도록
+        /// </summary>
+        /// <typeparam name="TUI"></typeparam>
+        /// <returns></returns>
+        public TUI Preload<TUI>() where TUI : BaseUI
+        {
+            TUI openUI = GetActiveUI<TUI>();
+            if (openUI != null)
+                return openUI;
+            
+            var ui = GetOrCreateUI<TUI>();
+            if (ui == null)
+                return null;
+
+            ui.gameObject.SetActive(false);
+            ui.transform.SetParent(ClosedUITransform, false);
+            _closedUIPool[typeof(TUI)] = ui;
+            return (TUI)ui;
+        }
+        
+        #endregion
     }
 }

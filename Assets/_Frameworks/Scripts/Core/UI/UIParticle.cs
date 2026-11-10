@@ -33,6 +33,7 @@ namespace Core.UI
         [SerializeField] private bool _isUseRendererMaterial;
 
         private ParticleSystemRenderer _psRenderer;
+        private Vector2 _pivot;
         private Texture _resolvedTexture;
         private int _lastCount;
         private bool _isFailed;
@@ -48,6 +49,13 @@ namespace Core.UI
 
     #if !UNITY_LUNA
         private ParticleSystem.Particle[] _particles;
+    #else
+        // Luna는 Limit Velocity의 dampen을 프레임마다 그대로 적용함 (Unity는 30fps 기준으로 보정)
+        // 원래 값을 들고 dt로 환산
+        private const float DAMPEN_REFERENCE_FPS = 30;
+        private bool _isDampenCaptured;
+        private bool _hasLimitDampen;
+        private float _baseDampen;
     #endif
 
         private static readonly Vector2[] s_corners =
@@ -95,6 +103,8 @@ namespace Core.UI
             // 렌더러를 끄면 Automatic 컬링이 '화면 밖'으로 보고 루프 시뮬레이션을 멈춘다
             var main = _particleSystem.main;
             main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+        #else
+            CaptureDampen();
         #endif
             ResolveTexture();
         }
@@ -109,12 +119,33 @@ namespace Core.UI
         private void LateUpdate()
         {
             if (_psRenderer == null || _isFailed) return;
-
+        #if UNITY_LUNA
+            ApplyDampen();
+        #endif
+            
             // 살아있는 파티클이 있거나, 직전 프레임에 있었으면(마지막 지우기) 다시 그린다
             if (_particleSystem.particleCount > 0 || _lastCount > 0)
                 SetVerticesDirty();
         }
 
+#if UNITY_LUNA
+        private void CaptureDampen()
+        {
+            if (_isDampenCaptured) return;
+            _isDampenCaptured = true;
+            var limit = _particleSystem.limitVelocityOverLifetime;
+            _baseDampen = limit.dampen;
+            _hasLimitDampen = limit.enabled && _baseDampen > 0f && _baseDampen < 1f;
+        }
+        
+        private void ApplyDampen()
+        {
+            if (!_hasLimitDampen) return;
+            var limit = _particleSystem.limitVelocityOverLifetime;
+            limit.dampen = 1f - Mathf.Pow(1f - _baseDampen, Time.deltaTime * DAMPEN_REFERENCE_FPS);
+        }
+#endif
+        
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
@@ -128,7 +159,8 @@ namespace Core.UI
             _localUp = rectTransform.InverseTransformVector(axis.up);
             _sheet = _particleSystem.textureSheetAnimation;
             _frameCount = GetFrameCount(_sheet);
-
+            _pivot = _psRenderer.pivot;
+            
             // 여기서 난 예외는 캔버스 리빌드 전체를 멈춰 같은 캔버스의 UI 가 통째로 안 그려진다 - 이 컴포넌트만 끈다
             try
             {
@@ -162,12 +194,13 @@ namespace Core.UI
             float[] seeds = ParticleSystemLowLevelApi.ReadParticlesChannel(_particleSystem, ParticleChannel.Seed);
             float[] startFrames = ParticleSystemLowLevelApi.ReadParticlesChannel(_particleSystem, ParticleChannel.StartFrame);
             count = Mathf.Min(count, lifetimes.Length);
+            float positionScale = LunaPositionScale();
 
             for (int i = 0; i < count; i++)
             {
                 int i3 = i * 3;
                 int i4 = i * 4;
-                var position = new Vector3(positions[i3], positions[i3 + 1], positions[i3 + 2]);
+                var position = new Vector3(positions[i3], positions[i3 + 1], positions[i3 + 2]) / positionScale;
                 var size = new Vector2(sizes[i3], sizes[i3 + 1]);
                 var tint = new Color(colors[i4], colors[i4 + 1], colors[i4 + 2], colors[i4 + 3]);
                 float age = elapsed[i] / Mathf.Max(lifetimes[i], 0.0001f);
@@ -177,7 +210,21 @@ namespace Core.UI
             }
             return count;
         }
+        
+        // Luna는 로컬 시뮬레이션 위치에 스케일을 미리 곱해 둔다.
+        // AddQuad의 TransformPoint가 다시 곱하므로 나눠서 Unity와 같은 로컬 좌표로 되돌린다
+        private float LunaPositionScale()
+        {
+            if (!_isLocal) return 1f;
+            Transform t = _particleSystem.transform;
+            float scale = _particleSystem.main.scalingMode == ParticleSystemScalingMode.Hierarchy
+                ? t.lossyScale.x
+                : t.localScale.x;
+            return Mathf.Abs(scale) > 0.000001f ? scale : 1f;
+        }
+        
     #else
+        
         private int PopulateFromParticles(VertexHelper vh)
         {
             int max = _particleSystem.main.maxParticles;
@@ -215,8 +262,8 @@ namespace Core.UI
             int start = vh.currentVertCount;
             for (int c = 0; c < 4; c++)
             {
-                float x = s_corners[c].x * size.x;
-                float y = s_corners[c].y * size.y;
+                float x = (s_corners[c].x + _pivot.x) * size.x;
+                float y = (s_corners[c].y + _pivot.y) * size.y;
                 Vector3 pos = center + _localRight * (x * cos - y * sin) + _localUp * (x * sin + y * cos);
                 var vuv = new Vector2(s_corners[c].x < 0f ? uv.x : uv.z, s_corners[c].y < 0f ? uv.y : uv.w);
                 vh.AddVert(pos, tint, vuv);

@@ -105,6 +105,9 @@ namespace Core
 #endif
             if (!CanAutoCreate(typeof(T)))
             {
+                var placed = UnityEngine.Object.FindObjectOfType<T>();
+                if (placed != null) return placed;
+                
                 Log.Error($"[Singletons::Get] {typeof(T).Name} 가 씬에 없습니다 ([PlacedInScene] 이거나 SingletonBehaviour 가 아니면 자동 생성하지 않음).");
                 return null;
             }

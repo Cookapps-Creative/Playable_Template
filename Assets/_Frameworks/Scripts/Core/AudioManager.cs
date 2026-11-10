@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -65,15 +64,18 @@ namespace Core
         // SFX
         // 효과음의 경우 여러 효과음이 동시에, 빈번하게 다시 재생될 수 있어 큐를 활용한 풀 형태로 오디오 소스를 재활용함
         private const int INIT_SFX_POOL_SIZE = 5;
+        private const float SFX_MIN_INTERVAL = 0.05f;                                                   // 같은 효과음이 해당 시간 안에 다시 불리면 무시
         private Queue<AudioSource> _sfxAudioSourcePool = new Queue<AudioSource>();
         private HashSet<AudioSource> _activeSFXAudioSources = new HashSet<AudioSource>();
-        private Dictionary<float, WaitForSecondsRealtime> _waitCache = new Dictionary<float, WaitForSecondsRealtime>();
+        private Dictionary<SFXType, float> _lastSFXTimes = new Dictionary<SFXType, float>();
 
         private float _bgmVolume = 1.0f;
         private bool _isBGMMuted = false;
 
         private float _sfxVolume = 1.0f;
         private bool _isSFXMuted = false;
+
+        private bool _isReady;
 
         /// <summary>
         /// BGM/SFX 모두 음소거된 상태 여부
@@ -89,17 +91,7 @@ namespace Core
             base.OnSingletonAwake();
 
             Log.Info("[AudioManager::Awake]");
-
-            // 런타임에 빠른 참조를 위해 인스펙터에 등록된 리스트를 딕셔너리로 변환
-            foreach (var bgmData in _bgmDatas) _bgmAudioClips[bgmData.Type] = bgmData.AudioClip;
-            foreach (var sfxData in _sfxDatas) _sfxAudioClips[sfxData.Type] = sfxData.AudioClip;
-
-            // Create BGM AudioSource
-            _bgmAudioSource = CreateAudioSource("BGM Player", _bgmAudioMixerGroup, isLoop: true);
-
-            // Create SFX AudioSource
-            for (int i = 0; i < INIT_SFX_POOL_SIZE; i++)
-                _sfxAudioSourcePool.Enqueue(CreateAudioSource("SFX Player", _sfxAudioMixerGroup));
+            EnsureReady();
         }
 
         private void Start()
@@ -125,6 +117,20 @@ namespace Core
         }
 
         #endregion
+
+        private void EnsureReady()
+        {
+            if (_isReady) return;
+            _isReady = true;
+
+            foreach (var bgmData in _bgmDatas) _bgmAudioClips[bgmData.Type] = bgmData.AudioClip;
+            foreach (var sfxData in _sfxDatas) _sfxAudioClips[sfxData.Type] = sfxData.AudioClip;
+
+            _bgmAudioSource = CreateAudioSource("BGM Player", _bgmAudioMixerGroup, isLoop: true);
+            
+            for (int i = 0; i < INIT_SFX_POOL_SIZE; i++)
+                _sfxAudioSourcePool.Enqueue(CreateAudioSource("SFX Player", _sfxAudioMixerGroup));
+        }
 
         /// <summary>
         /// 런타임 AudioSource 생성 메서드
@@ -209,14 +215,6 @@ namespace Core
             SetMuteBGM(isMute);
         }
 
-        // GC 스파이크로 인한 성능 저하를 막기 위해 WaitForSecondsRealtime 객체 재사용
-        private WaitForSecondsRealtime GetWait(float seconds)
-        {
-            if (!_waitCache.TryGetValue(seconds, out var wait))
-                _waitCache[seconds] = wait = new WaitForSecondsRealtime(seconds);
-            return wait;
-        }
-
         #endregion
 
         #region BGM
@@ -226,9 +224,10 @@ namespace Core
         /// </summary>
         public void PlayBGM(BGMType type, float volume = 1.0f)
         {
+            EnsureReady();
             if (!_bgmAudioClips.TryGetValue(type, out var audioClip))
             {
-                UnityEngine.Debug.LogError($"[AudioManager::PlayBGM] {type} clip not found.");
+                Log.Error($"[AudioManager::PlayBGM] {type} clip not found.");
                 return;
             }
 
@@ -290,23 +289,32 @@ namespace Core
         #region SFX
 
         /// <summary>
-        /// 특정 효과음 재생
+        /// 특정 효과음 재생, delay 초 뒤에 효과음 재생
+        /// 같은 효과음이 SFX_MIN_INTERVAL 안에 다시 불리면 무시
         /// </summary>
-        public void PlaySFX(SFXType type, float volume = 1.0f)
+        public void PlaySFX(SFXType type, float volume = 1.0f, float delay = 0f)
         {
+            EnsureReady();
             if (!_sfxAudioClips.TryGetValue(type, out AudioClip audioClip))
             {
-                UnityEngine.Debug.LogError($"[AudioManager::PlaySFX] {type} clip not found.");
+                Log.Error($"[AudioManager::PlaySFX] {type} clip not found.");
                 return;
             }
+
+            float now = Time.realtimeSinceStartup;
+            if (_lastSFXTimes.TryGetValue(type, out float last) && now - last < SFX_MIN_INTERVAL)
+                return;
+            
+            _lastSFXTimes[type] = now;
 
             AudioSource audioSource = GetPooledSFXAudioSource();
             audioSource.clip = audioClip;
             audioSource.volume = _sfxVolume * volume;
             audioSource.mute = _isSFXMuted;
-            audioSource.Play();
+            if (delay > 0f) audioSource.PlayDelayed(delay);
+            else audioSource.Play();
 
-            StartCoroutine(ReturnToPoolAfterPlayback(audioSource));
+            CoroutineUtils.CallWaitForSecondsRealtime(audioClip.length + delay, () => ReturnToPool(audioSource));
         }
 
         /// <summary>
@@ -338,16 +346,13 @@ namespace Core
         }
 
         /// <summary>
-        /// 효과음 재생 이후, 자동으로 풀에 반환되도록
-        /// audioSource.isPlaying을 매 프레임 폴링해 실제 재생 종료 시점에 반환.
+        /// 효과음 재생이 끝나면 풀에 반환
         /// </summary>
-        private IEnumerator ReturnToPoolAfterPlayback(AudioSource audioSource)
+        private void ReturnToPool(AudioSource audioSource)
         {
-            yield return GetWait(audioSource.clip.length);
-
             // StopSFX에 의해 이미 반환된 경우 중복 반환 방지
             if (!_activeSFXAudioSources.Contains(audioSource))
-                yield break;
+                return;
 
             audioSource.Stop();
             audioSource.gameObject.SetActive(false);

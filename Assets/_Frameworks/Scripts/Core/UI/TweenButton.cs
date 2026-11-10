@@ -31,14 +31,15 @@ namespace Core.UI
         public override void OnPointerDown(PointerEventData eventData)
         {
             base.OnPointerDown(eventData);
+            if (!IsInteractable()) return;                                  // 꺼진 버튼이 눌리는 연출이 나타나지 않도록
+            
             Initialized();
-
             PlayScaleTween(_defaultScale * _pressedScale);
         }
 
         public override void OnPointerUp(PointerEventData eventData)
         {
-            base.OnPointerDown(eventData);
+            base.OnPointerUp(eventData);
             Initialized();
 
             PlayScaleTween(_defaultScale);
