@@ -17,6 +17,7 @@ namespace Core.Pool
         private readonly Transform _root;
         private PooledObject[] _pool;
         private int _size;
+        private bool _isCleared;    // Clear 뒤에는 대여분이 돌아와도 보관하지 않고 파괴한다
 
         public PooledObject Prefab => _prefab;
         public Transform Root => _root;
@@ -43,6 +44,12 @@ namespace Core.Pool
 
         public PooledObject Get()
         {
+            if (_isCleared || _root == null)
+            {
+                Log.Error($"[ObjectPool::Get] Pool for '{(_prefab != null ? _prefab.name : "null")}' was cleared.");
+                return null;
+            }
+
             PooledObject obj;
             if (_size > 0)
             {
@@ -91,7 +98,15 @@ namespace Core.Pool
             }
 
             obj.NotifyReturned();
-            ActiveCount--;
+            ActiveCount = Mathf.Max(0, ActiveCount - 1);
+
+            // 풀이 제거된 뒤 돌아온 대여분 — 보관할 루트가 없으니 파괴한다 (파괴된 Transform 접근 방지)
+            if (_isCleared || _root == null)
+            {
+                obj.OwnPool = null;
+                UnityEngine.Object.Destroy(obj.gameObject);
+                return;
+            }
 
             obj.OnReturn();
             Enqueue(obj);
@@ -121,6 +136,9 @@ namespace Core.Pool
                 Return(temp[i]);
         }
 
+        /// <summary>
+        /// 대기 중인 인스턴스를 모두 파괴한다. 대여 중인 인스턴스는 돌아올 때 파괴되고, 이후 Get 은 null 을 돌려준다.
+        /// </summary>
         public void Clear()
         {
             for (int i = 0; i < _size; i++)
@@ -133,6 +151,8 @@ namespace Core.Pool
             }
 
             _size = 0;
+            ActiveCount = 0;
+            _isCleared = true;
         }
 
         private void Enqueue(PooledObject obj)
