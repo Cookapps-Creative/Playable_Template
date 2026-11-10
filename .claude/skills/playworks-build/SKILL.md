@@ -75,6 +75,16 @@ Playworks 빌드는 인스펙터 **Import Settings 를 전부 무시**하고 루
 - **용량·화질**: 총 번들 크기, `stats.json` 상위 에셋, 텍스처 밴딩 (`playworks-asset-conversion`).
 - **분석**: 투입 경로에 맞는 이벤트가 찍히는가 (`playworks-analytics`).
 
+## 업로드 전 체크리스트
+
+- **용량 한도** (네트워크별, 압축 전 HTML 기준): Meta 단일 HTML 2MB(zip 5MB·100파일) · AdColony 2MB · TikTok 3MB(zip + config.json) · Tencent 3MB · Moloco 3KB 태그(CDN) · 그 외 대부분 5MB.
+  Playworks 의 "Build & Estimate size" 와 업로드 후 Publish 페이지의 네트워크별 경고(노랑·빨강)로 확인한다. Develop 빌드 크기는 압축이 빠져 있어 기준이 아니다.
+- **스토어 URL**: Unity Ads 는 iOS·Android 둘 다 필수, iOS 는 `apps.apple.com` 도메인만. Player Settings 아이콘도 필수.
+- **TikTok**: `playable_languages`(en/ja/ko/zh-Hant)와 orientation 지정 필수. Tencent 도 orientation 필수.
+- **PHC(Playable Health Check)**: Red 는 빌드 실패·리젝 위험, Amber 는 확인. TMP 버전 경고가 흔하다.
+- **기기 확인**: 빌드 URL 에 `/?fps` 로 FPS 오버레이, Performance Indicator(RAM 256MB 이하·추정 FPS 30 이상이 Good), 원격 디버깅은 console.re 토큰.
+- **에디터 사전 점검**: 메뉴 **PlayableAds > Tools > Validate Luna Build** — 패키지(Timeline/InputSystem)·Active Input Handling·EventSystem 모듈·씬 매니저·금지 API·파티클 수·마스크·`luna.json` export 를 한 번에 본다.
+
 ## Common Pitfalls
 
 - 터치가 전혀 안 먹으면 거의 항상 Input Module 문제다 (에디터에선 마우스로 정상 동작해 놓치기 쉽다).
@@ -83,7 +93,7 @@ Playworks 빌드는 인스펙터 **Import Settings 를 전부 무시**하고 루
 
 ## Verify
 
-- 에디터 사전 점검: `get_player_settings`(Active Input Handling), EventSystem 모듈, 콘솔 에러 0, 금지 API grep.
+- 에디터 사전 점검: **PlayableAds > Tools > Validate Luna Build** 실행 후 에러 0. 그 외 `get_player_settings`(Active Input Handling), EventSystem 모듈, 콘솔 에러 0, 금지 API grep.
 - 빌드 후 위 체크리스트.
 
 ## References
