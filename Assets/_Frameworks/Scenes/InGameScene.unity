@@ -706,6 +706,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 90a2a5d8c4b8dd044ba8ed411f239a53, type: 2}
   - {fileID: 11400000, guid: ef8655e6a5366524e8a009a790d4e62f, type: 2}
   - {fileID: 11400000, guid: 61a9615dda70ec840896883da151a0aa, type: 2}
+  - {fileID: 11400000, guid: a26077ad96045684184909de06257119, type: 2}
 --- !u!4 &759458374
 Transform:
   m_ObjectHideFlags: 0

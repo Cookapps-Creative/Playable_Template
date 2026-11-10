@@ -14,7 +14,7 @@ Playworks 대시보드에서 A/B 로 바꾸는 값은 `[LunaPlaygroundField]` �
 - 다루지 않는 것: 광고 생명주기 → `playworks-lifecycle`. 빌드 제약·`luna.json` → `playworks-build`. `CharacterStats` 계층 자체 → `playable-scenes`.
 
 **핵심 파일** — `Scripts/Core/ConfigManager.cs` · `Scripts/Core/Config/ConfigAsset.cs` · `Scripts/Playworks/Config/{AudioConfig, LocalizationConfig, SafeAreaConfig}.cs` ·
-`Scripts/Common/Config/GameplayConfig.cs` · 에셋 `Resources/Config/*.asset`
+`Scripts/Common/Config/GameplayConfig.cs` · `Scripts/Playworks/Config/EndCardConfig.cs`(Color·에셋 필드 예시) · 에셋 `Resources/Config/*.asset`
 
 ## Critical Rules
 

@@ -1,8 +1,11 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UI;
+using Core;
 using Core.Tweening;
 using Core.UI;
+using Playworks;
 using Utils;
 
 namespace InGame
@@ -23,11 +26,16 @@ namespace InGame
         [SerializeField] private GameObject _failRootGO;
         [SerializeField] private GameObject _retryButtonGO;      // 실패 화면의 재도전 버튼. OnRetry 가 없으면 숨긴다
 
+        [Header("Dashboard (EndCardConfig)")]
+        [SerializeField] private Image _logoImg;                 // EndCardConfig.AppIcon 을 받는다
+        [SerializeField] private Image[] _ctaButtonImgs;         // EndCardConfig.CtaColor 를 받는다
+
         [Tooltip("DimmedBg / BIIcon 등 분기와 무관한 공통 인트로. Trigger 는 Manual 이어야 한다.")]
         [SerializeField] private UITweenSequencer _introSequencer;
 
         private EndCardUIData _endCardUIData;
         private bool _isRetryRequested;
+        private Sprite _appIconSprite;      // 대시보드 텍스처로 만든 스프라이트 (인스턴스당 1회)
 
         public override void SetInfo(BaseUIData uiData)
         {
@@ -47,6 +55,36 @@ namespace InGame
             _isRetryRequested = false;
             if (_retryButtonGO != null)
                 _retryButtonGO.SetActive(_endCardUIData.OnRetry != null);
+
+            ApplyDashboardConfig();
+        }
+
+        // 대시보드 값(색·아이콘)이 있으면 반영한다. 없으면 프리팹 값 유지
+        private void ApplyDashboardConfig()
+        {
+            ConfigManager configManager;
+            if (!Singletons.TryGet(out configManager)) return;
+
+            var config = configManager.Get<EndCardConfig>();
+            if (config == null) return;
+
+            if (_ctaButtonImgs != null)
+            {
+                for (int i = 0; i < _ctaButtonImgs.Length; i++)
+                {
+                    if (_ctaButtonImgs[i] != null) _ctaButtonImgs[i].color = config.CtaColor;
+                }
+            }
+
+            if (_logoImg != null && config.AppIcon != null)
+            {
+                if (_appIconSprite == null || _appIconSprite.texture != config.AppIcon)
+                {
+                    _appIconSprite = Sprite.Create(config.AppIcon,
+                        new Rect(0f, 0f, config.AppIcon.width, config.AppIcon.height), new Vector2(0.5f, 0.5f));
+                }
+                _logoImg.sprite = _appIconSprite;
+            }
         }
 
         /// <summary>재도전 버튼. 한 번만 받고 열어 준 쪽의 콜백을 부른다 (씬 재로드 중 중복 탭 방지).</summary>

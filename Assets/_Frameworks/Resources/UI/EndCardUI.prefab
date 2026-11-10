@@ -844,6 +844,10 @@ MonoBehaviour:
   _clearRootGO: {fileID: 2011078918382932047}
   _failRootGO: {fileID: 8121363696413392366}
   _retryButtonGO: {fileID: 7822486683340941108}
+  _logoImg: {fileID: 3406186860395166911}
+  _ctaButtonImgs:
+  - {fileID: 463740173041010796}
+  - {fileID: 2832271707879253324}
   _introSequencer: {fileID: 7382561828988081093}
 --- !u!114 &7382561828988081093
 MonoBehaviour:
