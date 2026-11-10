@@ -14,20 +14,13 @@ namespace Core.UI
     [RequireComponent(typeof(RectTransform))]
     public class UIGlowHalo : MonoBehaviour
     {
-        [Tooltip("글로우 색 (win: #ffa100 / lose: #642eff)")]
-        [SerializeField] private Color _glowColor = new Color(1f, 0xa1 / 255f, 0x00 / 255f, 1f);
-        [Tooltip("글로우가 퍼지는 거리 (px) - 멀어질수록 알파 감쇠")]
-        [SerializeField] private float _spread = 55f;
-        [Tooltip("시작 지점 알파 (거리 0에서의 세기)")]
-        [SerializeField, Range(0f, 1f)] private float _alpha = 0.9f;
-        [Tooltip("감쇠 곡선 지수 (클수록 안쪽에 몰림)")]
-        [SerializeField] private float _falloff = 1.8f;
-        [Tooltip("버튼 이미지의 모서리 둥글기 (px). 알약형이면 높이의 절반")]
-        [SerializeField] private float _cornerRadius = 110f;
-        [Tooltip("글로우가 시작되는 바깥 오프셋 (px) - 스트로크 두께만큼 주면 스트로크 밖에서 시작")]
-        [SerializeField] private float _startOutset = 12f;
-        [Tooltip("켜진 뒤 글로우가 나타나기까지 대기 시간(초) - 버튼 등장 연출에 맞출 때 사용")]
-        [SerializeField] private float _startDelay = 0f;
+        [SerializeField] private Color _glowColor = new Color(1f, 0xa1 / 255f, 0x00 / 255f, 1f);   // 글로우 색 (win: #ffa100 / lose: #642eff)
+        [SerializeField] private float _spread = 55f;   // 글로우가 퍼지는 거리 (px) - 멀어질수록 알파 감쇠
+        [SerializeField, Range(0f, 1f)] private float _alpha = 0.9f;   // 시작 지점 알파 (거리 0에서의 세기)
+        [SerializeField] private float _falloff = 1.8f;   // 감쇠 곡선 지수 (클수록 안쪽에 몰림)
+        [SerializeField] private float _cornerRadius = 110f;   // 버튼 이미지의 모서리 둥글기 (px). 알약형이면 높이의 절반
+        [SerializeField] private float _startOutset = 12f;   // 글로우가 시작되는 바깥 오프셋 (px) - 스트로크 두께만큼 주면 스트로크 밖에서 시작
+        [SerializeField] private float _startDelay = 0f;   // 켜진 뒤 글로우가 나타나기까지 대기 시간(초) - 버튼 등장 연출에 맞출 때 사용
 
         [Header("맥동")]
         [SerializeField] private bool _isPulse = true;

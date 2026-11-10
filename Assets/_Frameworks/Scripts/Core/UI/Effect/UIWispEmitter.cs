@@ -11,76 +11,49 @@ namespace Core.UI
     /// </summary>
     public class UIWispEmitter : MonoBehaviour
     {
-        public enum WispShape
+        public enum EWispShape
         {
             Blob,   // 둥글고 가장자리가 울퉁불퉁한 연기 덩어리
             Petal,  // 길쭉한 잎사귀/파편
         }
 
+        private const int SPRITE_SIZE = 96;
+        private const float MAX_DELTA_TIME = 0.1f;   // 긴 프레임 끊김 뒤 조각이 한 번에 튀지 않게
+
         [Header("모양·색")]
-        [SerializeField] private WispShape _shape = WispShape.Blob;
-        [Tooltip("기본 색. 두 색 사이를 랜덤으로 섞는다")]
-        [SerializeField] private Color _colorA = new Color(0.05f, 0.06f, 0.1f, 0.9f);
+        [SerializeField] private EWispShape _shape = EWispShape.Blob;
+        [SerializeField] private Color _colorA = new Color(0.05f, 0.06f, 0.1f, 0.9f);   // 두 색 사이를 랜덤으로 섞는다
         [SerializeField] private Color _colorB = new Color(0.1f, 0.12f, 0.2f, 0.9f);
+        [SerializeField, Range(0.1f, 1f)] private float _edgeSoftness = 0.7f;          // 0.1 또렷한 덩어리 ~ 1 중심부터 안개처럼
 
         [Header("개수")]
-        [Tooltip("동시에 떠 있을 수 있는 최대 개수 (풀 크기)")]
-        [SerializeField] private int _maxCount = 24;
-        [Tooltip("켜져 있는 동안 초당 생성 개수. 0 이면 Burst 로만 생성")]
-        [SerializeField] private float _emitPerSecond = 8f;
-        [Tooltip("켜지면 자동으로 생성 시작. 끄면 스크립트가 SetEmitting/Burst 로 제어")]
-        [SerializeField] private bool _autoEmit = true;
-        [Tooltip("켜진 뒤 생성을 시작할 때까지 대기 시간(초)")]
-        [SerializeField] private float _startDelay = 0f;
-
-        [Tooltip("가장자리 흐림 정도 (0.1 = 또렷한 덩어리, 1 = 중심부터 안개처럼 퍼짐)")]
-        [Range(0.1f, 1f)]
-        [SerializeField] private float _edgeSoftness = 0.7f;
+        [SerializeField] private int _maxCount = 24;             // 동시에 떠 있을 수 있는 최대 개수 (풀 크기)
+        [SerializeField] private float _emitPerSecond = 8f;      // 초당 생성 개수. 0 이면 Burst 로만
+        [SerializeField] private bool _isAutoEmit = true;        // 켜지면 자동 생성. 끄면 SetEmitting/Burst 로 제어
+        [SerializeField] private float _startDelay = 0f;         // 켜진 뒤 생성 시작까지 대기(초)
 
         [Header("불똥 글로우 (Petal 전용)")]
-        [Tooltip("불똥 본체 색")]
-        [SerializeField] private Color _coreColor = new Color(0x7a / 255f, 0x94 / 255f, 0xb4 / 255f, 1f);
-        [Tooltip("본체를 감싸는 아우터 글로우 색")]
-        [SerializeField] private Color _glowColor = new Color(0x6e / 255f, 0x9e / 255f, 0xd6 / 255f, 1f);
-        [Tooltip("아우터 글로우 투명도 (0~1)")]
-        [Range(0f, 1f)]
-        [SerializeField] private float _glowAlpha = 0.7f;
-        [Tooltip("본체가 스프라이트에서 차지하는 비율. 작을수록 글로우가 넓게 퍼진다")]
-        [Range(0.2f, 0.9f)]
-        [SerializeField] private float _coreRatio = 0.5f;
+        [SerializeField] private Color _coreColor = new Color(0x7a / 255f, 0x94 / 255f, 0xb4 / 255f, 1f);   // 본체 색
+        [SerializeField] private Color _glowColor = new Color(0x6e / 255f, 0x9e / 255f, 0xd6 / 255f, 1f);   // 본체를 감싸는 아우터 글로우 색
+        [SerializeField, Range(0f, 1f)] private float _glowAlpha = 0.7f;
+        [SerializeField, Range(0.2f, 0.9f)] private float _coreRatio = 0.5f;          // 본체가 차지하는 비율. 작을수록 글로우가 넓다
 
         [Header("크기·수명")]
-        [Tooltip("태어날 때 크기 범위 (px, 최소~최대 랜덤)")]
-        [SerializeField] private Vector2 _sizeRange = new Vector2(40f, 260f);
-        [Tooltip("사라질 때 크기 배율 범위 (조각마다 랜덤. 1.5~3 = 수명 동안 1.5~3배로 커짐)")]
-        [SerializeField] private Vector2 _endScaleRange = new Vector2(1.5f, 3f);
-        [Tooltip("수명 범위 (초)")]
-        [SerializeField] private Vector2 _lifetimeRange = new Vector2(0.8f, 1.6f);
-        [Tooltip("수명 중 나타나는 데 쓰는 비율 (0.2 = 앞 20% 동안 페이드인, 나머지는 페이드아웃)")]
-        [Range(0.05f, 0.9f)]
-        [SerializeField] private float _fadeInRatio = 0.2f;
+        [SerializeField] private Vector2 _sizeRange = new Vector2(40f, 260f);         // 태어날 때 크기(px) 범위
+        [SerializeField] private Vector2 _endScaleRange = new Vector2(1.5f, 3f);      // 사라질 때 크기 배율 범위
+        [SerializeField] private Vector2 _lifetimeRange = new Vector2(0.8f, 1.6f);    // 수명(초) 범위
+        [SerializeField, Range(0.05f, 0.9f)] private float _fadeInRatio = 0.2f;       // 수명 중 페이드인에 쓰는 비율
 
         [Header("움직임")]
-        [Tooltip("기본 이동 속도 (px/초). 위로 피어오르면 (0, 120)")]
-        [SerializeField] private Vector2 _velocity = new Vector2(0f, 120f);
-        [Tooltip("속도에 더해지는 랜덤 폭 (px/초)")]
-        [SerializeField] private Vector2 _velocityJitter = new Vector2(60f, 40f);
-        [Tooltip("꼬불꼬불 방황하는 세기 (px/초). 0 이면 직선으로만 간다")]
-        [SerializeField] private float _sway = 140f;
-        [Tooltip("방황이 방향을 바꾸는 빠르기 (클수록 잘게 꼬불거림)")]
-        [SerializeField] private float _swayFrequency = 1.2f;
-        [Tooltip("회전 속도 범위 (도/초, 음수 허용)")]
-        [SerializeField] private Vector2 _spinRange = new Vector2(-40f, 40f);
-        [Tooltip("이동 방향으로 길게 늘어나는 정도 (0 = 안 늘어남). Petal 에 어울린다")]
-        [SerializeField] private float _stretch = 0f;
-
-        [Tooltip("게임 정지(timeScale 0) 중에도 움직이게 할지 - 엔드카드는 켜 둘 것")]
-        [SerializeField] private bool _useUnscaledTime = true;
-
-        private const int SPRITE_SIZE = 96;
+        [SerializeField] private Vector2 _velocity = new Vector2(0f, 120f);           // 기본 속도(px/s). 위로 피어오르면 (0, 120)
+        [SerializeField] private Vector2 _velocityJitter = new Vector2(60f, 40f);     // 속도에 더해지는 랜덤 폭
+        [SerializeField] private float _sway = 140f;                                  // 꼬불꼬불 방황 세기(px/s). 0 이면 직선
+        [SerializeField] private float _swayFrequency = 1.2f;                         // 방황 방향이 바뀌는 빠르기
+        [SerializeField] private Vector2 _spinRange = new Vector2(-40f, 40f);         // 회전 속도(도/s) 범위
+        [SerializeField] private float _stretch = 0f;                                 // 이동 방향으로 늘어나는 정도. Petal 에 어울린다
+        [SerializeField] private bool _isUseUnscaledTime = true;                      // timeScale 0 에서도 재생 (엔드카드)
 
         private Sprite _sprite;
-
         private RectTransform _area;
         private RectTransform[] _rects;
         private Image[] _images;
@@ -99,6 +72,8 @@ namespace Core.UI
         /// <summary>생성 중인지. SetEmitting 으로 바꾼다</summary>
         public bool IsEmitting { get { return _isEmitting; } }
 
+        #region LifeCycle
+
         private void Awake()
         {
             _area = (RectTransform)transform;
@@ -108,8 +83,10 @@ namespace Core.UI
         {
             EnsurePool();
             for (int i = 0; i < _rects.Length; i++)
+            {
                 Kill(i);
-            _isEmitting = _autoEmit;
+            }
+            _isEmitting = _isAutoEmit;
             _emitAccumulator = 0f;
             _delayLeft = _startDelay;
         }
@@ -118,8 +95,8 @@ namespace Core.UI
         {
             if (_rects == null) return;
 
-            float dt = _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-            dt = Mathf.Min(dt, 0.1f);
+            float dt = _isUseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            dt = Mathf.Min(dt, MAX_DELTA_TIME);
 
             if (_delayLeft > 0f)
                 _delayLeft -= dt;
@@ -132,6 +109,25 @@ namespace Core.UI
                 Step(i, dt);
             }
         }
+
+        private void OnDestroy()
+        {
+            if (_sprite == null) return;
+            Destroy(_sprite.texture);
+            Destroy(_sprite);
+        }
+
+#if UNITY_EDITOR
+        private void OnDrawGizmosSelected()
+        {
+            var rt = (RectTransform)transform;
+            Gizmos.matrix = rt.localToWorldMatrix;
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireCube(rt.rect.center, rt.rect.size);
+        }
+#endif
+
+        #endregion
 
         /// <summary>연속 생성 켜기/끄기. 이미 떠 있는 조각은 수명대로 사라진다</summary>
         public void SetEmitting(bool isEmitting)
@@ -151,6 +147,8 @@ namespace Core.UI
             }
         }
 
+        #region Simulation
+
         private void EmitContinuous(float dt)
         {
             _emitAccumulator += _emitPerSecond * dt;
@@ -166,16 +164,16 @@ namespace Core.UI
         private int FindFreeSlot()
         {
             for (int i = 0; i < _ages.Length; i++)
+            {
                 if (_ages[i] < 0f) return i;
+            }
             return -1;
         }
 
         private void Spawn(int i)
         {
             Rect rect = _area.rect;
-            _rects[i].anchoredPosition = new Vector2(
-                Random.Range(rect.xMin, rect.xMax),
-                Random.Range(rect.yMin, rect.yMax));
+            _rects[i].anchoredPosition = new Vector2(Random.Range(rect.xMin, rect.xMax), Random.Range(rect.yMin, rect.yMax));
             _rects[i].localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
 
             _ages[i] = 0f;
@@ -212,11 +210,10 @@ namespace Core.UI
 
             // 크기: 수명 동안 커진다. 늘어남: 이동 방향으로 길쭉하게
             float size = _baseSizes[i] * Mathf.Lerp(1f, _endScales[i], u);
-            float stretch = 1f + _stretch;
-            _rects[i].sizeDelta = new Vector2(size * stretch, size);
+            _rects[i].sizeDelta = new Vector2(size * (1f + _stretch), size);
 
             // 길쭉한 조각은 실제 진행 방향(방황 포함)을 따라 회전해 구불구불한 궤적을 그린다
-            if (_stretch > 0f || _shape == WispShape.Petal)
+            if (_stretch > 0f || _shape == EWispShape.Petal)
                 _rects[i].localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(move.y, move.x) * Mathf.Rad2Deg);
             else
                 _rects[i].localRotation = _rects[i].localRotation * Quaternion.Euler(0f, 0f, _spins[i] * dt);
@@ -236,13 +233,21 @@ namespace Core.UI
             _images[i].enabled = false;
         }
 
+        #endregion
+
+        #region Pool
+
         private void EnsurePool()
         {
             if (_rects != null && _rects.Length == _maxCount) return;
 
             if (_rects != null)
+            {
                 for (int i = 0; i < _rects.Length; i++)
+                {
                     if (_rects[i] != null) Destroy(_rects[i].gameObject);
+                }
+            }
 
             _rects = new RectTransform[_maxCount];
             _images = new Image[_maxCount];
@@ -256,16 +261,18 @@ namespace Core.UI
             _colors = new Color[_maxCount];
 
             if (_sprite == null)
-                _sprite = _shape == WispShape.Blob
+            {
+                _sprite = _shape == EWispShape.Blob
                     ? CreateBlobSprite(_edgeSoftness)
                     : CreatePetalSprite(_edgeSoftness, _coreColor, _glowColor, _glowAlpha, _coreRatio);
-            Sprite sprite = _sprite;
+            }
+
             for (int i = 0; i < _maxCount; i++)
             {
                 var go = new GameObject("Wisp", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
                 go.transform.SetParent(transform, false);
                 var img = go.GetComponent<Image>();
-                img.sprite = sprite;
+                img.sprite = _sprite;
                 img.raycastTarget = false;
                 img.enabled = false;
                 _rects[i] = (RectTransform)go.transform;
@@ -273,6 +280,10 @@ namespace Core.UI
                 _ages[i] = -1f;
             }
         }
+
+        #endregion
+
+        #region Sprite
 
         // 연기 덩어리: 가장자리는 각도별로 울퉁불퉁하고, softness 만큼 안쪽부터 흐릿하게 번진다
         private static Sprite CreateBlobSprite(float softness)
@@ -339,14 +350,6 @@ namespace Core.UI
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
-    #if UNITY_EDITOR
-        private void OnDrawGizmosSelected()
-        {
-            var rt = (RectTransform)transform;
-            Gizmos.matrix = rt.localToWorldMatrix;
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireCube(rt.rect.center, rt.rect.size);
-        }
-    #endif
+        #endregion
     }
 }

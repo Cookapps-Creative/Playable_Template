@@ -25,18 +25,12 @@ namespace Core.UI
         // 모서리가 더 둥근 버튼에 쓰면 이 값을 키울 것.
         private const float EDGE_SAFE = 0.34f;
 
-        [Tooltip("빛줄기가 지나가는 주기 (초)")]
-        [SerializeField] private float _interval = 2.2f;
-        [Tooltip("한 번 지나가는 데 걸리는 시간 (초)")]
-        [SerializeField] private float _sweepTime = 0.45f;
-        [Tooltip("빛줄기 기울기 (도)")]
-        [SerializeField] private float _angle = -20f;
-        [Tooltip("빛줄기 폭 (버튼 너비 비율)")]
-        [SerializeField, Range(0.05f, 1f)] private float _widthRatio = 0.25f;
-        [Tooltip("빛줄기 색")]
-        [SerializeField] private Color _shineColor = new Color(1f, 1f, 1f, 0.55f);
-        [Tooltip("게임이 멈춰 있어도(timeScale 0) 재생")]
-        [SerializeField] private bool _isUseUnscaledTime = true;
+        [SerializeField] private float _interval = 2.2f;   // 빛줄기가 지나가는 주기 (초)
+        [SerializeField] private float _sweepTime = 0.45f;   // 한 번 지나가는 데 걸리는 시간 (초)
+        [SerializeField] private float _angle = -20f;   // 빛줄기 기울기 (도)
+        [SerializeField, Range(0.05f, 1f)] private float _widthRatio = 0.25f;   // 빛줄기 폭 (버튼 너비 비율)
+        [SerializeField] private Color _shineColor = new Color(1f, 1f, 1f, 0.55f);   // 빛줄기 색
+        [SerializeField] private bool _isUseUnscaledTime = true;   // 게임이 멈춰 있어도(timeScale 0) 재생
 
         private RectTransform _rect;
         private RawImage _shine;

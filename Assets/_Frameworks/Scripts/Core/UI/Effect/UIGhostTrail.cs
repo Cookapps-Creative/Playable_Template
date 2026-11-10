@@ -11,31 +11,21 @@ namespace Core.UI
     public class UIGhostTrail : MonoBehaviour
     {
         private const int HISTORY_SIZE = 64;
+        private const float MAX_DELTA_TIME = 0.1f;        // 긴 프레임 끊김 뒤 잔상이 한 번에 튀지 않게
+        private const float STRETCH_REFERENCE_SPEED = 1000f;   // 이 속도(px/s)일 때 _stretch 만큼 늘어난다
 
-        [Tooltip("따라갈 대상 (anchoredPosition 을 추적한다). 잔상은 같은 부모 좌표계에 있어야 한다")]
-        [SerializeField] private RectTransform _source;
-        [Tooltip("잔상 사본들의 루트 (대상과 같은 앵커·피벗). 순서대로 대상에 가까운 것부터")]
-        [SerializeField] private RectTransform[] _ghostRoots;
-        [Tooltip("잔상 사본들의 그래픽 (색·알파 적용 대상). _ghostRoots 와 같은 순서")]
-        [SerializeField] private Graphic[] _ghostGraphics;
+        [SerializeField] private RectTransform _source;          // 따라갈 대상(anchoredPosition 추적). 잔상과 같은 부모 좌표계여야 한다
+        [SerializeField] private RectTransform[] _ghostRoots;    // 잔상 사본 루트들. 대상에 가까운 것부터 순서대로
+        [SerializeField] private Graphic[] _ghostGraphics;       // 잔상 사본의 그래픽(색·알파 대상). _ghostRoots 와 같은 순서
 
         [Header("잔상")]
-        [Tooltip("잔상 사이 시간 간격(초). 클수록 잔상이 멀리 떨어진다")]
-        [SerializeField] private float _lagStep = 0.035f;
-        [Tooltip("잔상 색 (실루엣이면 검정)")]
-        [SerializeField] private Color _color = Color.black;
-        [Tooltip("첫 잔상의 알파. 뒤로 갈수록 _alphaFalloff 배씩 줄어든다")]
-        [Range(0f, 1f)]
-        [SerializeField] private float _alpha = 0.55f;
-        [Range(0f, 1f)]
-        [SerializeField] private float _alphaFalloff = 0.6f;
-        [Tooltip("이동 방향으로 늘어나는 정도 (0 = 안 늘어남). 속도 1000px/s 일 때 이 값만큼 가로 배율이 더해진다")]
-        [SerializeField] private float _stretch = 0.35f;
-        [Tooltip("Stop 이후 잔상이 사라지는 시간(초)")]
-        [SerializeField] private float _fadeOutTime = 0.25f;
-
-        [Tooltip("게임 정지(timeScale 0) 중에도 움직이게 할지 - 엔드카드는 켜 둘 것")]
-        [SerializeField] private bool _useUnscaledTime = true;
+        [SerializeField] private float _lagStep = 0.035f;        // 잔상 사이 시간 간격(초). 클수록 멀리 떨어진다
+        [SerializeField] private Color _color = Color.black;     // 실루엣이면 검정
+        [SerializeField, Range(0f, 1f)] private float _alpha = 0.55f;          // 첫 잔상의 알파
+        [SerializeField, Range(0f, 1f)] private float _alphaFalloff = 0.6f;    // 뒤로 갈수록 곱해지는 비율
+        [SerializeField] private float _stretch = 0.35f;         // 이동 방향으로 늘어나는 정도 (0 = 안 늘어남)
+        [SerializeField] private float _fadeOutTime = 0.25f;     // Stop 이후 잔상이 사라지는 시간(초)
+        [SerializeField] private bool _isUseUnscaledTime = true; // timeScale 0 에서도 재생 (엔드카드)
 
         private readonly float[] _historyTime = new float[HISTORY_SIZE];
         private readonly Vector2[] _historyPos = new Vector2[HISTORY_SIZE];
@@ -46,39 +36,20 @@ namespace Core.UI
         private float _fadeLeft;
         private Vector3[] _ghostBaseScales;
 
+        #region LifeCycle
+
         private void Awake()
         {
             CacheBaseScales();
             HideAll();
         }
 
-        /// <summary>추적 시작. 잔상들이 대상 위치에서 시작해 뒤따라온다</summary>
-        public void Play()
-        {
-            _historyCount = 0;
-            _historyHead = 0;
-            _clock = 0f;
-            _fadeLeft = 0f;
-            _isPlaying = true;
-            PushSample(_source.anchoredPosition);
-            for (int i = 0; i < _ghostRoots.Length; i++)
-                _ghostRoots[i].gameObject.SetActive(true);
-        }
-
-        /// <summary>추적 종료. 남은 잔상은 _fadeOutTime 동안 대상 위치로 모이며 사라진다</summary>
-        public void Stop()
-        {
-            if (!_isPlaying) return;
-            _isPlaying = false;
-            _fadeLeft = _fadeOutTime;
-        }
-
         private void Update()
         {
             if (!_isPlaying && _fadeLeft <= 0f) return;
 
-            float dt = _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-            dt = Mathf.Min(dt, 0.1f);
+            float dt = _isUseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            dt = Mathf.Min(dt, MAX_DELTA_TIME);
             _clock += dt;
 
             if (_isPlaying)
@@ -93,6 +64,31 @@ namespace Core.UI
             UpdateGhosts(k);
             if (_fadeLeft <= 0f)
                 HideAll();
+        }
+
+        #endregion
+
+        /// <summary>추적 시작. 잔상들이 대상 위치에서 시작해 뒤따라온다</summary>
+        public void Play()
+        {
+            _historyCount = 0;
+            _historyHead = 0;
+            _clock = 0f;
+            _fadeLeft = 0f;
+            _isPlaying = true;
+            PushSample(_source.anchoredPosition);
+            for (int i = 0; i < _ghostRoots.Length; i++)
+            {
+                _ghostRoots[i].gameObject.SetActive(true);
+            }
+        }
+
+        /// <summary>추적 종료. 남은 잔상은 _fadeOutTime 동안 대상 위치로 모이며 사라진다</summary>
+        public void Stop()
+        {
+            if (!_isPlaying) return;
+            _isPlaying = false;
+            _fadeLeft = _fadeOutTime;
         }
 
         private void UpdateGhosts(float fade)
@@ -111,7 +107,7 @@ namespace Core.UI
                 _ghostRoots[i].anchoredPosition = pos;
 
                 Vector3 scale = _ghostBaseScales[i];
-                scale.x *= 1f + _stretch * (speed / 1000f) * fade;
+                scale.x *= 1f + _stretch * (speed / STRETCH_REFERENCE_SPEED) * fade;
                 _ghostRoots[i].localScale = scale;
 
                 var c = _color;
@@ -120,6 +116,8 @@ namespace Core.UI
                 alpha *= _alphaFalloff;
             }
         }
+
+        #region History
 
         private void PushSample(Vector2 pos)
         {
@@ -163,11 +161,15 @@ namespace Core.UI
             return span > 0f ? (_historyPos[newest] - _historyPos[prev]) / span : Vector2.zero;
         }
 
+        #endregion
+
         private void CacheBaseScales()
         {
             _ghostBaseScales = new Vector3[_ghostRoots.Length];
             for (int i = 0; i < _ghostRoots.Length; i++)
+            {
                 _ghostBaseScales[i] = _ghostRoots[i].localScale;
+            }
         }
 
         private void HideAll()

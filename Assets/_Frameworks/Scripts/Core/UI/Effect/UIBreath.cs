@@ -11,16 +11,11 @@ namespace Core.UI
     [DisallowMultipleComponent]
     public class UIBreath : MonoBehaviour
     {
-        [Tooltip("최소 크기 배율 (0.95 = 95%)")]
-        [SerializeField, Range(0.8f, 1f)] private float _minScale = 0.95f;
-        [Tooltip("최대 크기 배율 (1.1 = 110%). 1이면 100%를 위쪽 끝으로 숨쉰다")]
-        [SerializeField, Range(1f, 1.3f)] private float _maxScale = 1f;
-        [Tooltip("한 방향(줄어들기/커지기)에 걸리는 시간(초)")]
-        [SerializeField] private float _halfTime = 0.9f;
-        [Tooltip("켜진 뒤 숨쉬기 시작까지 대기(초) - 등장 팝이 끝난 뒤로 맞출 것")]
-        [SerializeField] private float _startDelay = 0f;
-        [Tooltip("같이 숨쉴 오브젝트 (버튼 스트로크 등)")]
-        [SerializeField] private RectTransform[] _alsoScale;
+        [SerializeField, Range(0.8f, 1f)] private float _minScale = 0.95f;   // 최소 크기 배율 (0.95 = 95%)
+        [SerializeField, Range(1f, 1.3f)] private float _maxScale = 1f;   // 최대 크기 배율 (1.1 = 110%). 1이면 100%를 위쪽 끝으로 숨쉰다
+        [SerializeField] private float _halfTime = 0.9f;   // 한 방향(줄어들기/커지기)에 걸리는 시간(초)
+        [SerializeField] private float _startDelay = 0f;   // 켜진 뒤 숨쉬기 시작까지 대기(초) - 등장 팝이 끝난 뒤로 맞출 것
+        [SerializeField] private RectTransform[] _alsoScale;   // 같이 숨쉴 오브젝트 (버튼 스트로크 등)
 
         private float _clock;
         private bool _isStarted;

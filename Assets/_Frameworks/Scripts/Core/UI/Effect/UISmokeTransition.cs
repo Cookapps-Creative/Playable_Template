@@ -19,35 +19,25 @@ namespace Core.UI
     public class UISmokeTransition : MonoBehaviour
     {
         private const int OCTAVES = 4;
+        private const int MIN_TEX_SIZE = 8;
+        private const float VISIBLE_PROGRESS = 0.0005f;   // 이보다 작으면 보이지 않는 것으로 보고 시간을 흘리지 않는다
 
         [Header("해상도")]
-        [Tooltip("마스크 텍스처 가로. 풀스크린으로 늘어나므로 작아도 된다 (클수록 CPU·업로드 비용 증가)")]
-        [SerializeField] private int _texWidth = 64;
-        [Tooltip("마스크 텍스처 세로")]
+        [SerializeField] private int _texWidth = 64;              // 풀스크린으로 늘어나므로 작아도 된다 (클수록 CPU·업로드 비용 증가)
         [SerializeField] private int _texHeight = 128;
 
         [Header("모양")]
-        [Tooltip("연기 색 (알파는 전체 농도)")]
-        [SerializeField] private Color _color = new Color(0.02f, 0.02f, 0.04f, 1f);
-        [Tooltip("연기 덩어리 크기. 작을수록 큰 덩어리, 클수록 잘게 부서진 연기")]
-        [SerializeField] private float _noiseScale = 3f;
-        [Tooltip("가장자리 부드러움 (0.02 = 날카로운 경계, 0.3 = 안개처럼 흐림)")]
-        [SerializeField] private float _softness = 0.12f;
-        [Tooltip("연기가 흘러가는 속도")]
-        [SerializeField] private float _scrollSpeed = 0.25f;
-        [Tooltip("연기가 흐르는 총 시간(초). 이만큼의 노이즈를 미리 구워둔다. 연출보다 넉넉하게")]
-        [SerializeField] private float _scrollSeconds = 4f;
+        [SerializeField] private Color _color = new Color(0.02f, 0.02f, 0.04f, 1f);   // 알파는 전체 농도
+        [SerializeField] private float _noiseScale = 3f;           // 작을수록 큰 덩어리, 클수록 잘게 부서진 연기
+        [SerializeField] private float _softness = 0.12f;          // 가장자리 부드러움 (0.02 날카로움 ~ 0.3 안개)
+        [SerializeField] private float _scrollSpeed = 0.25f;       // 연기가 흘러가는 속도
+        [SerializeField] private float _scrollSeconds = 4f;        // 미리 구워 둘 흐름 시간(초). 연출보다 넉넉하게
 
         [Header("차오르는 방향")]
-        [Tooltip("연기가 시작되는 가장자리. (0,-1)=아래에서, (-1,0)=왼쪽에서, (0,0)=사방에서 동시에")]
-        [SerializeField] private Vector2 _origin = new Vector2(0f, -1f);
-        [Tooltip("방향성 세기. 0 이면 방향 없이 노이즈만으로 차오르고, 클수록 한쪽에서 밀려오는 느낌이 강해진다")]
-        [SerializeField] private float _directionBias = 0.7f;
-        [Tooltip("노이즈가 경계를 얼마나 울퉁불퉁하게 만들지")]
-        [SerializeField] private float _noiseAmount = 1f;
-
-        [Tooltip("게임 정지(timeScale 0) 중에도 연기가 흐르게 할지 - 엔드카드는 켜 둘 것")]
-        [SerializeField] private bool _useUnscaledTime = true;
+        [SerializeField] private Vector2 _origin = new Vector2(0f, -1f);   // 시작 가장자리. (0,-1) 아래, (-1,0) 왼쪽, (0,0) 사방
+        [SerializeField] private float _directionBias = 0.7f;      // 방향성 세기. 0 이면 노이즈만으로 차오른다
+        [SerializeField] private float _noiseAmount = 1f;          // 경계를 울퉁불퉁하게 만드는 정도
+        [SerializeField] private bool _isUseUnscaledTime = true;   // timeScale 0 에서도 흐름 (엔드카드)
 
         private Image _image;
         private Texture2D _tex;
@@ -57,8 +47,8 @@ namespace Core.UI
         private int _scrollRows;
         private float _progress;
         private float _time;
-        private bool _ready;
-        private bool _dirty;
+        private bool _isReady;
+        private bool _isDirty;
 
         /// <summary>0 = 투명, 1 = 전부 덮임</summary>
         public float Progress
@@ -68,48 +58,62 @@ namespace Core.UI
             {
                 _progress = Mathf.Clamp01(value);
                 EnsureBuilt();
-                _dirty = true;
+                _isDirty = true;
             }
         }
+
+        #region LifeCycle
 
         private void Awake()
         {
             EnsureBuilt();
             Progress = 0f;
             Redraw();   // 새 Texture2D 는 내용이 미정의라 첫 프레임 전에 반드시 한 번 채운다
-            _dirty = false;
+            _isDirty = false;
         }
 
         // 트윈이 프레임당 여러 번 Progress 를 건드려도 그리기는 프레임당 한 번만 한다
         private void Update()
         {
-            if (_progress > 0.0005f)
+            if (_progress > VISIBLE_PROGRESS)
             {
-                _time += _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+                _time += _isUseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
             }
-            else if (!_dirty)
+            else if (!_isDirty)
             {
                 return;
             }
 
             Redraw();
-            _dirty = false;
+            _isDirty = false;
         }
 
-        /// <summary>Progress 를 duration 동안 to 까지 움직이는 트윈. TweenSequence 에 Append/Join 해서 쓴다.</summary>
+        private void OnDestroy()
+        {
+            if (_image != null && _image.sprite != null)
+                Destroy(_image.sprite);
+            if (_tex != null)
+                Destroy(_tex);
+        }
+
+        #endregion
+
+        /// <summary>Progress 를 duration 동안 to 까지 움직이는 트윈. 단독 호출하면 바로 재생되고, TweenSequence 에 Append/Join 해도 된다.</summary>
         public Tween DOProgress(float to, float duration)
         {
             float from = _progress;
             return TweenManager.Run(new Tween(duration, t => Progress = Mathf.LerpUnclamped(from, to, t)));
         }
 
+        #region Build
+
         private void EnsureBuilt()
         {
-            if (_ready) return;
-            _ready = true;
+            if (_isReady) return;
+            _isReady = true;
 
-            _texWidth = Mathf.Max(_texWidth, 8);
-            _texHeight = Mathf.Max(_texHeight, 8);
+            _texWidth = Mathf.Max(_texWidth, MIN_TEX_SIZE);
+            _texHeight = Mathf.Max(_texHeight, MIN_TEX_SIZE);
 
             _image = GetComponent<Image>();
             _image.raycastTarget = false;
@@ -152,6 +156,10 @@ namespace Core.UI
             }
         }
 
+        #endregion
+
+        #region Draw
+
         private void Redraw()
         {
             float range = _noiseAmount + _directionBias;
@@ -162,11 +170,6 @@ namespace Core.UI
             // 시간에 따라 노이즈를 아래에서 위로 흘려 뭉게뭉게 움직이는 느낌을 준다
             int offset = Mathf.Clamp(Mathf.RoundToInt(_time * _scrollSpeed * _texHeight), 0, _scrollRows);
             int shadeOffset = Mathf.Clamp(offset + (_scrollRows >> 1), 0, _scrollRows);
-
-            float baseR = _color.r;
-            float baseG = _color.g;
-            float baseB = _color.b;
-            float baseA = _color.a;
 
             for (int j = 0; j < _texHeight; j++)
             {
@@ -181,18 +184,17 @@ namespace Core.UI
                     float uvX = (i + 0.5f) / _texWidth;
                     float d = 0.5f - ((uvX - 0.5f) * _origin.x + dY);
 
-                    float n = _noise[src + i];
-                    float field = n * _noiseAmount + d * _directionBias;
+                    float field = _noise[src + i] * _noiseAmount + d * _directionBias;
                     float cover = SmoothStepDown(hi, lo, field);
 
                     // 연기 덩어리 안쪽은 조금 밝게, 골은 어둡게 - 입체감
                     float shade = 0.75f + 0.5f * _noise[src2 + i];
 
                     _pixels[dst + i] = new Color32(
-                        ToByte(baseR * shade),
-                        ToByte(baseG * shade),
-                        ToByte(baseB * shade),
-                        ToByte(baseA * cover));
+                        ToByte(_color.r * shade),
+                        ToByte(_color.g * shade),
+                        ToByte(_color.b * shade),
+                        ToByte(_color.a * cover));
                 }
             }
 
@@ -211,9 +213,12 @@ namespace Core.UI
 
         private static byte ToByte(float v)
         {
-            int b = Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);
-            return (byte)b;
+            return (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);
         }
+
+        #endregion
+
+        #region Noise
 
         private static float Hash(float x, float y)
         {
@@ -252,12 +257,6 @@ namespace Core.UI
             return v;
         }
 
-        private void OnDestroy()
-        {
-            if (_image != null && _image.sprite != null)
-                Destroy(_image.sprite);
-            if (_tex != null)
-                Destroy(_tex);
-        }
+        #endregion
     }
 }
