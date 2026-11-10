@@ -61,6 +61,7 @@ new TweenSequence()
 
 - `Tween`: `SetDelay` `SetEase` `SetUnscaledTime` `SetLoop` `SetPingPong` `OnComplete` `Kill`
 - `TweenSequence`: `Append` `Join` `AppendInterval` `AppendCallback` `OnComplete` `SetLoop` `SetUnscaledTime` `Play` `Kill`
+  - 시퀀스 안의 트윈: `SetDelay` 는 시작 시점에 반영, `OnComplete` 는 그 구간이 끝날 때 1회 호출. `SetLoop`/`SetPingPong` 은 무시(경고 로그)되고 Duration 만큼 한 번 재생된다.
 - `Append`/`Join` 이 소유권을 가져가므로 이중 구동은 없다. `TweenManager` 는 영구이며 씬 언로드 시 `KillAll()` 한다.
 
 ## Common Pitfalls
