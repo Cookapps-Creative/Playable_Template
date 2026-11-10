@@ -32,7 +32,9 @@ ConfigManager.Get<LocalizationConfig>().TargetLanguage (Resources/Config/Localiz
   ├─ Local → (UNITY_LUNA) Luna.Unity.Playable.GetPreferredLanguage() 정규화 / (에디터) "ko"
   └─ 그 외 → enum 을 정규 코드로 매핑
         ↓  (첫 조회 시 1회 해석 후 캐시)
-  LocalizationManager.CurrentLanguage
+  Singletons.Get<LocalizationManager>().CurrentLanguage   (인스턴스 프로퍼티 — 정적 상태 없음)
+        ↓
+  LocalString.Get(key, language) / LocalSprite.Get(key, language)   (테이블은 언어를 인자로 받을 뿐 매니저를 모른다)
 ```
 
 | `GlobalEnums.Language` | 정규 코드 | 디바이스 코드 접두어 |

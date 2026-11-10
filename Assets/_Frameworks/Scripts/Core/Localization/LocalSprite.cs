@@ -57,7 +57,8 @@ namespace Core.Localization
             }
         }
 
-        public Sprite Get(string key)
+        /// <summary>key 의 language(정규 코드) 스프라이트. 테이블은 현재 언어를 모르므로 호출자가 넘긴다.</summary>
+        public Sprite Get(string key, string language)
         {
             if (_lookup == null) Build();
 
@@ -69,11 +70,11 @@ namespace Core.Localization
 
             for (int i = 0; i < entry.Languages.Length; i++)
             {
-                if (entry.Languages[i].Language == LocalizationManager.CurrentLanguage)
+                if (entry.Languages[i].Language == language)
                     return entry.Languages[i].Sprite;
             }
 
-            Log.Error($"[LocalSprite::Get] Key '{key}' has no sprite for language '{LocalizationManager.CurrentLanguage}'.");
+            Log.Error($"[LocalSprite::Get] Key '{key}' has no sprite for language '{language}'.");
             return null;
         }
     }

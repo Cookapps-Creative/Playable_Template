@@ -17,7 +17,7 @@ namespace Core.Localization
     /// 모든 UI 문구를 Key → 언어별 문자열로 모아두는 단일 로컬라이제이션 테이블 (Unity Localization 의 String Table 유사).
     ///
     /// 컴포넌트는 이 에셋을 직접 참조하지 않고 LocalizationManager 를 통해 Key 로 조회한다.
-    /// 런타임에 Key→Entry Dictionary 로 1회 빌드되어 O(1) 조회하며, LocalizationManager.CurrentLanguage 에 맞는 Content 를 반환한다.
+    /// 런타임에 Key→Entry Dictionary 로 1회 빌드되어 O(1) 조회하며, 인자로 받은 언어 코드에 맞는 Content 를 반환한다.
     /// </summary>
     [CreateAssetMenu(fileName = "LocalizationTable", menuName = "Localization/LocalizationTable")]
     public class LocalString : ScriptableObject
@@ -59,7 +59,8 @@ namespace Core.Localization
             }
         }
 
-        public string Get(string key)
+        /// <summary>key 의 language(정규 코드 ko/en/jp/tw) 문자열. 테이블은 현재 언어를 모르므로 호출자가 넘긴다.</summary>
+        public string Get(string key, string language)
         {
             if (_lookup == null) Build();
 
@@ -71,11 +72,11 @@ namespace Core.Localization
 
             for (int i = 0; i < entry.Languages.Length; i++)
             {
-                if (entry.Languages[i].Language == LocalizationManager.CurrentLanguage)
+                if (entry.Languages[i].Language == language)
                     return entry.Languages[i].Content;
             }
 
-            Log.Error($"[LocalString::Get] Key '{key}' has no content for language '{LocalizationManager.CurrentLanguage}'.");
+            Log.Error($"[LocalString::Get] Key '{key}' has no content for language '{language}'.");
             return string.Empty;
         }
     }

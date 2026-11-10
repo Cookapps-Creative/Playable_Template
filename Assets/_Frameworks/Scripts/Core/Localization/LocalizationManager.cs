@@ -6,11 +6,11 @@ namespace Core.Localization
 {
     /// <summary>
     /// LocalizationConfig.TargetLanguage (Local인 경우 디바이스 언어)를 정규 언어 코드로 해석해
-    /// 전역 <see cref="CurrentLanguage"/> 에 보관하는 매니저.
+    /// <see cref="CurrentLanguage"/> 에 보관하는 매니저.
     ///
     /// 폰트는 단일 TMP_FontAsset + 폴백 체인으로 모든 언어를 커버하며, 각 TMP 컴포넌트에 에디터에서 직접 지정한다.
     /// 따라서 이 매니저는 폰트를 관리하지 않고 "어떤 언어인가"만 해석한다.
-    /// 실제 문자열 치환읜 <see cref="LocalString"/> / <see cref="LocalizedTextTMP"/> 가 CurrentLanguage 를 참조해 수행한다.
+    /// 실제 문자열 치환은 <see cref="LocalizedTextTMP"/> 가 이 매니저의 Get 을 부르고, 테이블(<see cref="LocalString"/>)은 언어를 인자로 받을 뿐 매니저를 모른다.
     /// </summary>
     public class LocalizationManager : SingletonBehaviour<LocalizationManager>
     {
@@ -20,15 +20,14 @@ namespace Core.Localization
         private const string Jp = "jp";
         private const string Tw = "tw";
 
-
-        private static string _currentLanguage;
+        private string _currentLanguage;
 
         /// <summary>
         /// 현재 언어 코드 (광고 수명 동안 불변). 첫 조회 시 ConfigManager 의 LocalizationConfig 에서 해석한다.
         /// Luna 빌드는 [DefaultExecutionOrder] 를 지원하지 않아 Awake 순서에 기댈 수 없으므로,
         /// 모든 Awake 가 끝난 뒤(LocalizedTextTMP/LocalizedUIImage 의 Start 등)에 처음 읽히도록 지연 해석한다.
         /// </summary>
-        public static string CurrentLanguage
+        public string CurrentLanguage
         {
             get
             {
@@ -48,9 +47,6 @@ namespace Core.Localization
             base.OnSingletonAwake();
 
             Log.Info("[LocalizationManager::Awake]");
-
-            // 도메인 리로드 없이 플레이 모드에 재진입하는 경우를 위해 초기화 (값은 첫 조회 때 해석)
-            _currentLanguage = null;
         }
 
         protected override void OnSingletonDestroy()
@@ -74,7 +70,7 @@ namespace Core.Localization
             var table = ResolveTable<LocalString>(LocalString.GetResourcePath(tableName));
             if (table == null) return string.Empty;   // ResolveTable / ResourceManager 가 이미 에러를 남긴다.
 
-            return table.Get(key);
+            return table.Get(key, CurrentLanguage);
         }
 
         /// <summary>기본 스프라이트 테이블(LocalSprite.DefaultTableName)에서 조회.</summary>
@@ -89,7 +85,7 @@ namespace Core.Localization
             var table = ResolveTable<LocalSprite>(LocalSprite.GetResourcePath(tableName));
             if (table == null) return null;
 
-            return table.Get(key);
+            return table.Get(key, CurrentLanguage);
         }
 
         // 테이블은 Resources 하위 고정 폴더에서 로드한다 (캐시는 ResourceManager 가 경로 단위로 관리).
