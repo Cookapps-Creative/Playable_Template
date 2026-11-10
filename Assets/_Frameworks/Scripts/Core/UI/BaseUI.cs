@@ -14,9 +14,6 @@ namespace Core.UI
     [RequireComponent(typeof(RectTransform))]
     public class BaseUI : MonoBehaviour
     {
-        public Animation UIOpenAnim;
-        public Animation UICloseAnim;
-
         private Action _onShow;
         private Action _onClose;
 
@@ -52,9 +49,6 @@ namespace Core.UI
 
         public virtual void ShowUI()
         {
-            if (UIOpenAnim != null)
-                UIOpenAnim.Play();
-
             // Trigger 가 OnUIShow 인 UITweenMotion / UITweenSequencer 재생
             UITweenPlayback.PlayOnUIShow(gameObject);
 

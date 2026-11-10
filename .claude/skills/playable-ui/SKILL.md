@@ -77,7 +77,7 @@ ui.Preload<EndCardUI>();                                    // 미리 생성해 
 - 그 외 `GetActiveUI<TUI>()`, `ExistsOpenUI()`, `GetCurrentFrontUI()`. 열린 UI 는 **열린 순서 리스트**로 관리되고 마지막이 front.
 - 이미 열린 UI 를 다시 `OpenUI` 하면 경고 후 기존 인스턴스를 반환한다 — 갱신은 별도 메서드로.
 - 라이프사이클: `OpenUI` → `Init`(루트를 SafeArea 전체로 stretch) → `SetAsLastSibling` → `SetActive(true)` → `SetInfo` → `ShowUI`
-  (`UIOpenAnim` + Trigger 가 `OnUIShow` 인 UI 트윈 재생).
+  (Trigger 가 `OnUIShow` 인 `UITweenMotion`/`UITweenSequencer` 재생 — 등장 연출 경로는 이것 하나다).
 - Luna 대응이 `BaseUIManager` 안에 들어 있다 — 프리팹은 `UIRootTransform` 아래에 바로 생성(루트에 잠깐 두면 첫 표시 크기·정렬이 어긋남),
   열고 다음 프레임에 하위 `Canvas` 를 껐다 켜 정렬 오버라이드를 다시 적용(Luna 는 처음 켜진 하위 캔버스의 `overrideSorting` 을 무시).
 - 첫 표시 끊김이 큰 UI(엔드카드·결과 팝업)는 한가한 때 `Preload<TUI>()` 로 미리 만든다. 첫 렌더 비용까지 미리 치르려면
