@@ -80,6 +80,11 @@ namespace Core
 
         private bool _isReady;
 
+        // 브라우저는 첫 사용자 입력 전 오디오 재생을 막는다 — 그 전 BGM 요청은 보류했다가 첫 입력에 재생, SFX 는 버린다
+        private bool _isUnlocked;
+        private BGMType _pendingBGM = BGMType.None;
+        private float _pendingBGMVolume = 1f;
+
         /// <summary>
         /// BGM 또는 SFX 가 음소거된 상태 여부 — 전체 음소거 토글 UI 기준 (하나라도 꺼져 있으면 "음소거 중"으로 보고 다음 토글은 모두 켠다)
         /// </summary>
@@ -119,11 +124,21 @@ namespace Core
             
             ApplyBGMMixerVolume();
             ApplySFXMixerVolume();
+
+            var tracker = Singletons.Get<InputIdleTracker>();
+            if (tracker.HasReceivedInput)
+                _isUnlocked = true;
+            else
+                tracker.InputReceived += OnFirstInput;
         }
 
         protected override void OnSingletonDestroy()
         {
             base.OnSingletonDestroy();
+
+            InputIdleTracker tracker;
+            if (Singletons.TryGet(out tracker))
+                tracker.InputReceived -= OnFirstInput;
 
             Log.Info("[AudioManager::OnDestroy]");
         }
@@ -142,6 +157,19 @@ namespace Core
             
             for (int i = 0; i < INIT_SFX_POOL_SIZE; i++)
                 _sfxAudioSourcePool.Enqueue(CreateAudioSource("SFX Player", _sfxAudioMixerGroup));
+        }
+
+        // 첫 입력 — 오디오 잠금이 풀린다. 보류해 둔 BGM 이 있으면 지금 재생
+        private void OnFirstInput()
+        {
+            Singletons.Get<InputIdleTracker>().InputReceived -= OnFirstInput;
+            _isUnlocked = true;
+
+            if (_pendingBGM == BGMType.None) return;
+
+            BGMType type = _pendingBGM;
+            _pendingBGM = BGMType.None;
+            PlayBGM(type, _pendingBGMVolume);
         }
 
         /// <summary>
@@ -243,6 +271,13 @@ namespace Core
                 return;
             }
 
+            if (!_isUnlocked)
+            {
+                _pendingBGM = type;
+                _pendingBGMVolume = volume;
+                return;
+            }
+
             // 현재 재생중인 동일한 배경음악을 재생하지 않도록
             if (_bgmAudioSource.isPlaying && _bgmAudioSource.clip == audioClip)
                 return;
@@ -312,6 +347,8 @@ namespace Core
                 Log.Error($"[AudioManager::PlaySFX] {type} clip not found.");
                 return;
             }
+
+            if (!_isUnlocked) return;   // 첫 입력 전에는 브라우저가 소리를 내지 않는다 — 효과음은 버린다
 
             float now = Time.realtimeSinceStartup;
             if (_lastSFXTimes.TryGetValue(type, out float last) && now - last < SFX_MIN_INTERVAL)
