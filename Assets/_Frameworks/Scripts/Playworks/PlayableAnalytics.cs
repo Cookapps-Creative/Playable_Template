@@ -118,27 +118,61 @@ namespace Playworks
         {
             public readonly EventType? LunaType;   // 사전 정의 이벤트
             public readonly string LunaName;       // 커스텀 string (마일스톤). LunaType 과 배타적
+            
             public readonly ApplovinEvent? Applovin;
+            public readonly bool IsOncePerSession;  // true인 경우 두 번째 호출부터 무시
 
-            public Mapping(EventType lunaType, ApplovinEvent applovin) { LunaType = lunaType; LunaName = null; Applovin = applovin; }
-            public Mapping(string lunaName, ApplovinEvent applovin)    { LunaType = null; LunaName = lunaName; Applovin = applovin; }
-            public Mapping(EventType lunaType)                         { LunaType = lunaType; LunaName = null; Applovin = null; }
+            public Mapping(EventType lunaType, ApplovinEvent applovin, bool isOncePerSession = false)
+            {
+                LunaType = lunaType; 
+                LunaName = null; 
+                Applovin = applovin;
+                IsOncePerSession = isOncePerSession;
+            }
+
+            public Mapping(string lunaName, ApplovinEvent applovin, bool isOncePerSession = false)
+            {
+                LunaType = null;
+                LunaName = lunaName;
+                Applovin = applovin;
+                IsOncePerSession = isOncePerSession;
+            }
+
+            public Mapping(EventType lunaType, bool isOncePerSession = false)
+            {
+                LunaType = lunaType;
+                LunaName = null;
+                Applovin = null;
+                IsOncePerSession = isOncePerSession;
+            }
         }
 
         // 어떤 이벤트가 어떤 채널로 나가는지 한눈에 보이는 표. AppLovin 이 없는 행(EndCard)은 Luna 만 발화.
         private static readonly Dictionary<PlayableAnalyticsEvent, Mapping> Map =
             new Dictionary<PlayableAnalyticsEvent, Mapping>
             {
-                [PlayableAnalyticsEvent.GameStart]    = new Mapping(EventType.LevelStart,  ApplovinEvent.ChallengeStarted),
-                [PlayableAnalyticsEvent.Progress25]   = new Mapping("ChallengePass25",     ApplovinEvent.ChallengePass25),
-                [PlayableAnalyticsEvent.Progress50]   = new Mapping("ChallengePass50",     ApplovinEvent.ChallengePass50),
-                [PlayableAnalyticsEvent.Progress75]   = new Mapping("ChallengePass75",     ApplovinEvent.ChallengePass75),
-                [PlayableAnalyticsEvent.Cleared]      = new Mapping(EventType.LevelWon,    ApplovinEvent.ChallengeSolved),
+                [PlayableAnalyticsEvent.GameStart]    = new Mapping(EventType.LevelStart, ApplovinEvent.ChallengeStarted, isOncePerSession: true),
+                [PlayableAnalyticsEvent.Progress25]   = new Mapping("ChallengePass25", ApplovinEvent.ChallengePass25, isOncePerSession: true),
+                [PlayableAnalyticsEvent.Progress50]   = new Mapping("ChallengePass50", ApplovinEvent.ChallengePass50, isOncePerSession: true),
+                [PlayableAnalyticsEvent.Progress75]   = new Mapping("ChallengePass75", ApplovinEvent.ChallengePass75, isOncePerSession: true),
+                [PlayableAnalyticsEvent.Cleared]      = new Mapping(EventType.LevelWon, ApplovinEvent.ChallengeSolved),
                 [PlayableAnalyticsEvent.Failed]       = new Mapping(EventType.LevelFailed, ApplovinEvent.ChallengeFailed),
-                [PlayableAnalyticsEvent.Retry]        = new Mapping(EventType.LevelRetry,  ApplovinEvent.ChallengeRetry),
-                [PlayableAnalyticsEvent.EndCardShown] = new Mapping(EventType.EndCardShown), // AppLovin 대응 없음
+                [PlayableAnalyticsEvent.Retry]        = new Mapping(EventType.LevelRetry, ApplovinEvent.ChallengeRetry),
+                [PlayableAnalyticsEvent.EndCardShown] = new Mapping(EventType.EndCardShown, isOncePerSession: true), // AppLovin 대응 없음
             };
 
+        // 세션 안에서 이미 나간 1회성 이벤트, 광고는 세션이 하나라 정적이어도 무방
+        private static readonly HashSet<PlayableAnalyticsEvent> Fired = new HashSet<PlayableAnalyticsEvent>();
+        
+#if UNITY_EDITOR                                                                                                     
+        // 도메인 리로드를 끈 상태(Enter Play Mode Options)에서도 플레이마다 초기화
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetForPlayMode()
+        {
+            Fired.Clear();
+        }
+#endif     
+        
         /// <summary>
         /// 통합 이벤트 1회 호출. 매핑 테이블에 정의된 채널만 발화한다(없는 채널은 자동 생략).
         /// 25/50/75 마일스톤은 세션당 이름당 1회만 호출할 것(Luna 32회 한도).
@@ -148,6 +182,12 @@ namespace Playworks
             if (!Map.TryGetValue(type, out var m))
             {
                 Log.Warning($"[PlayableAnalytics::Track] No mapping for {type}.");
+                return;
+            }
+
+            if (m.IsOncePerSession && !Fired.Add(type))
+            {
+                Log.Info($"[PlayableAnalytics::Track] {type} already fired this session - skipped.");
                 return;
             }
 

@@ -96,9 +96,10 @@ namespace InGame
 
             Singletons.Get<GamePause>().SetBaseTimeScale(0f);
 
-            Singletons.Get<PlayworksManager>().OnGameEnded(isCleared);
             Singletons.Get<InGameUIManager>().OnGameEnded(isCleared);
-
+            Singletons.Get<PlayworksManager>().OnGameEnded(isCleared);
+            Singletons.Get<PlayworksManager>().OnEndCardShown();
+            
             // TODO: 적 소환 중지 등 게임 종료 처리
             Singletons.Get<AudioManager>().StopAll();
 

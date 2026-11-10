@@ -50,6 +50,13 @@ namespace Playworks
             Luna.Unity.LifeCycle.GameStarted();
         }
 
+        public void OnEndCardShown()
+        {
+            Log.Info("[PlayworksManager::OnEndCardShown]");
+            
+            PlayableAnalytics.Track(PlayableAnalyticsEvent.EndCardShown);
+        }
+
         /// <summary>
         /// 1. 통계 이벤트 (ChallengeSolved, ChallengeFailed) 클리어 성공/실패 여부에 따라 발화
         /// 2. Luna.Unity.LifeCycle.GameEnded()를 내부에서 호출
