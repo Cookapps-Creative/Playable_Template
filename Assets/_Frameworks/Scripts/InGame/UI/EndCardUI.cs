@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using Core.Tweening;
@@ -10,6 +10,7 @@ namespace InGame
     public class EndCardUIData : BaseUIData
     {
         public bool IsCleared;
+        public Action OnRetry;          // null 이면 재도전 버튼을 숨긴다. 무엇을 다시 시작할지는 열어 준 쪽(InGameManager)이 정한다
     }
 
     /// <summary>
@@ -20,11 +21,13 @@ namespace InGame
         [Header("EndCardUI Settings")]
         [SerializeField] private GameObject _clearRootGO;
         [SerializeField] private GameObject _failRootGO;
+        [SerializeField] private GameObject _retryButtonGO;      // 실패 화면의 재도전 버튼. OnRetry 가 없으면 숨긴다
 
         [Tooltip("DimmedBg / BIIcon 등 분기와 무관한 공통 인트로. Trigger 는 Manual 이어야 한다.")]
         [SerializeField] private UITweenSequencer _introSequencer;
 
         private EndCardUIData _endCardUIData;
+        private bool _isRetryRequested;
 
         public override void SetInfo(BaseUIData uiData)
         {
@@ -40,6 +43,19 @@ namespace InGame
             // 분기 루트는 인트로가 끝난 뒤에 켠다. 여기서 미리 켜면 연출 전 모습이 그대로 노출된다.
             _clearRootGO.SetActive(false);
             _failRootGO.SetActive(false);
+
+            _isRetryRequested = false;
+            if (_retryButtonGO != null)
+                _retryButtonGO.SetActive(_endCardUIData.OnRetry != null);
+        }
+
+        /// <summary>재도전 버튼. 한 번만 받고 열어 준 쪽의 콜백을 부른다 (씬 재로드 중 중복 탭 방지).</summary>
+        public void OnClickRetryButton()
+        {
+            if (_isRetryRequested || _endCardUIData == null || _endCardUIData.OnRetry == null) return;
+            _isRetryRequested = true;
+
+            _endCardUIData.OnRetry();
         }
 
         public override void ShowUI()

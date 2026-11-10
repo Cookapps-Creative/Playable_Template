@@ -52,7 +52,7 @@ PlayableAnalytics.Track(PlayableAnalyticsEvent.Progress50);
 | `Cleared` / `Failed` | `PlayworksManager.OnGameEnded(isCleared)` | 없음 — `InGameManager.OnGameEnded(isCleared)` 만 |
 | `Progress25/50/75` | — | 게임 로직에서 직접 호출 |
 | `EndCardShown` | `PlayworksManager.OnEndCardShown()` | 없음 — `InGameManager.OnGameEnded` 가 엔드카드를 연 뒤 호출 |
-| `Retry` | — | (선택) 재도전 버튼 핸들러 |
+| `Retry` | `PlayworksManager.OnRetry()` | 없음 — `InGameManager.Retry()` 가 호출 |
 
 **마일스톤 기준** — 흐름을 4구간으로 나눈다. 라운드 기반이면 ⌈N/4⌉·⌈N/2⌉·⌈3N/4⌉, 단일 라운드면 진행 게이지 도달 시점.
 

@@ -90,14 +90,13 @@ pause.PausedChanged += isPaused => { };
 ## Retry — 씬 재로드
 
 ```csharp
-var pause = Singletons.Get<GamePause>();
-pause.Resume(PauseReason.Menu);
-pause.SetBaseTimeScale(1f);
-UnityEngine.SceneManagement.SceneManager.LoadScene(
-    UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+// InGameManager.OnGameEnded → InGameUIManager.OnGameEnded(isCleared, CanRetry ? Retry : null)
+//   → EndCardUI 는 EndCardUIData.OnRetry 가 있을 때만 재도전 버튼을 보이고, 탭하면 콜백만 부른다 (매니저를 모른다)
+Singletons.Get<InGameManager>().Retry();   // 횟수 가드 → PlayworksManager.OnRetry()(분석 Retry) → GamePause 해제 → LoadScene(현재 씬)
 ```
 
-- 재로드 전에 메뉴 정지와 배속 0(게임 종료 상태)을 풀어야 새 씬이 멈춘 채 시작하지 않는다.
+- 허용 횟수는 `GameplayConfig.MaxRetryCount`(대시보드, 0=없음). 횟수는 씬 재로드를 넘어 세어야 하므로 `InGameManager` 의 정적 카운터다(에디터 재진입 시 초기화).
+- 재로드 전에 메뉴 정지와 배속 0(게임 종료 상태)을 푼다 — `Retry()` 가 한다. 직접 `LoadScene` 하지 않는다.
 - 영구 매니저(`PersistAcrossScenes`)는 살아남고, 새 씬에 들어 있는 사본은 `SingletonBehaviour.Awake` 가 제거한다(Info 로그 — 정상).
   BGM 이 처음부터 다시 재생되는 것도 정상 동작이다.
 - 페이드 연출이 필요하면 `InGameUIManager` 에 넣는다 (전역 UI 매니저는 없다).

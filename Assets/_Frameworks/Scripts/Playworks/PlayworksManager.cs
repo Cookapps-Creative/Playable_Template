@@ -74,6 +74,16 @@ namespace Playworks
             Luna.Unity.LifeCycle.GameEnded();
         }
 
+        /// <summary>
+        /// 재도전. InGameManager.Retry 가 씬을 다시 로드하기 전에 호출한다.
+        /// </summary>
+        public void OnRetry()
+        {
+            Log.Info("[PlayworksManager::OnRetry]");
+
+            PlayableAnalytics.Track(PlayableAnalyticsEvent.Retry);
+        }
+
         // 스토어 이동. 에디터에서는 로그만 남음
         public void InstallFullGame()
         {

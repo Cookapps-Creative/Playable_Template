@@ -16,5 +16,9 @@ namespace InGame
         [LunaPlaygroundFieldStep(0.5f)]
         [Range(0.0f, 60.0f)]
         public float IdleEndSeconds = 0.0f;
+
+        [LunaPlaygroundField("재도전 허용 횟수(0=없음)", 2, "게임 설정")]
+        [Range(0, 5)]
+        public int MaxRetryCount = 2;
     }
 }
