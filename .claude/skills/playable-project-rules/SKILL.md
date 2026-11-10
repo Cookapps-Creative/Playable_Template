@@ -16,7 +16,7 @@ description: Use before writing or editing any C# in this Unity playable-ad temp
 
 ## Critical Rules
 
-- **C# 7.0 only** — `async`/`await`, `record`, C# 8+ 문법 금지.
+- **C# 7.3 + Syntax Transformer 가 받는 8/9 일부** — `record`, C# 8+ 패턴 매칭 확장, `^`/`..` 금지. `async`/`await` 는 게임플레이 로직에 쓰지 않는다 (프레임 루프 밖에서 실행 → `playworks-build`).
 - **번들 2~5MB** — 모든 코드·에셋·패키지 추가는 곧 용량이다.
 - **네트워크·비동기·스레드·저장소 금지** — `UnityWebRequest`/`HttpClient`, `LoadAsync`/`LoadSceneAsync`,
   `Thread`/`Task`, `PlayerPrefs`/파일 I/O 전부 불가.
@@ -35,7 +35,7 @@ description: Use before writing or editing any C# in this Unity playable-ad temp
 |------|------|
 | Unity | Unity 6 (6000.0.59f2) · URP |
 | Playworks (Luna SDK) | 7.0.0 ~ 7.2.0 |
-| 언어 | C# 7.0 |
+| 언어 | C# 7.3 (Luna Compiler V1 + Syntax Transformer. 지원 표는 `playworks-build`) |
 | 에디터 연동 | 공식 Unity MCP (`unity mcp`, `com.unity.pipeline`) |
 
 ## 아키텍처
@@ -74,7 +74,7 @@ description: Use before writing or editing any C# in this Unity playable-ad temp
 | Addressables | `ResourceManager` (`Resources/` 동기 로드) |
 | `TMP_Text.text` 직접 대입(로컬라이징 대상) | `LocalizedTextTMP` + 테이블 Key |
 | `.jslib` | 사용 불가 (Luna 빌드에서 dead code 로 제거됨) |
-| `async` / `await` / `record` 등 C# 8+ | C# 7.0 범위 문법 |
+| `async`/`await`(게임플레이·연출), `record`, C# 8+ 패턴 매칭 확장, `^`/`..` | 코루틴·`CoroutineUtils`·콜백, 일반 class/struct, `is T x`·switch 문 |
 
 ## 코딩 컨벤션 · 로깅
 

@@ -30,7 +30,7 @@ description: Use whenever writing, editing, refactoring, or simplifying C# in th
 
 1. **존재해야 하나?** — 요청되지 않은 투기적 작업은 건너뛴다 (YAGNI).
 2. **코드베이스에 이미 있나?** — `Singletons.Get<T>()`, 커스텀 Tween, `ObjectPoolManager`, `CoroutineUtils`, `GamePause` …
-3. **표준 라이브러리로 되나?** — C# 7.0 표준 기능.
+3. **표준 라이브러리로 되나?** — C# 7.3 표준 기능.
 4. **엔진/툴 기본 기능인가?** — UI 연출 → `UITweenMotion`, 씬 구성 → `InGameScene` 복제, 풀 → `Pool Entries`.
 5. **이미 설치된 패키지가 있나?** — 새 패키지는 곧 용량이다. 추가는 최후의 수단이고 사용자 확인 필수.
 6. **한 줄로 되나?** — 되면 한 줄로 끝낸다.

@@ -9,7 +9,7 @@ Playworks(Luna SDK)로 빌드하는 **모바일 게임 플레이어블 광고** 
 ## 환경
 
 - Unity 6000.0.59f2 / URP / uGUI / 레거시 Input Manager (UI 입력은 `StandaloneInputModule`)
-- 빌드: Playworks (Luna SDK 7.x) — C# 을 JS 로 변환하는 자체 파이프라인, **C# 7.0**
+- 빌드: Playworks (Luna SDK 7.x) — C# 을 JS 로 변환하는 자체 파이프라인, **C# 7.3**(Compiler V1 + Syntax Transformer; `??=`·target-typed `new` 등 8/9 일부 허용, 지원 표는 `playworks-build`)
 - 프레임워크·게임 코드 모두 `Assets/_Frameworks/` (`Assembly-CSharp`, asmdef 없음). 새 광고 프로젝트는 이 저장소를 **클론(또는 GitHub 템플릿)** 해서
   시작하고, 어떤 파일이든 자유롭게 수정한다. 선행 설치: Playworks 플러그인(`Packages/Playworks`), TMP Essential Resources.
 - 프레임워크: `Assets/_Frameworks/Scripts/{Core|Playworks|Utils}/` + 에디터 툴 `Scripts/Editor/`.
@@ -33,7 +33,8 @@ Playworks(Luna SDK)로 빌드하는 **모바일 게임 플레이어블 광고** 
 
 ## 절대 금지 (빌드 실패 또는 광고 동작 불가)
 
-- **C# 8+ 문법**: `async`/`await`, `record`, 패턴 매칭 확장 등. `Task`/`Thread` 도 금지.
+- **Luna 미지원 문법**: `record`, C# 8+ 패턴 매칭 확장, 인덱스/범위(`^`/`..`), async 스트림, 기본 인터페이스 메서드. `Thread`·멀티스레딩 금지.
+  `async`/`await` 는 지원되지만 브라우저 타이머(`setTimeout`/`setImmediate`)로 돌아 프레임·`timeScale`·일시정지와 무관하게 실행된다 → 게임플레이 로직에는 쓰지 않는다 (코루틴·`CoroutineUtils`·콜백).
 - **네트워크·저장소**: `UnityWebRequest`, `HttpClient`, `PlayerPrefs`, 파일 I/O. 모든 에셋은 빌드에 포함.
 - **비동기 로드**: `Resources.LoadAsync`, `LoadSceneAsync`, Addressables → `ResourceManager.Load<T>()`, 동기 `SceneManager.LoadScene`.
 - **실행 순서 의존**: `[DefaultExecutionOrder]`·Script Execution Order 는 Luna 에서 동작하지 않는다 → Awake 에서 다른 매니저 값을 읽지 않는다.

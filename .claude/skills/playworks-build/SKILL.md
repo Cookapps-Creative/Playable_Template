@@ -1,6 +1,6 @@
 ---
 name: playworks-build
-description: Use when building or deploying the playable ad with Playworks (Luna SDK), checking a change against the hard build constraints, optimizing bundle size, fixing touch input that works in the Editor but not in the browser, configuring asset compression, or running the browser verification checklist — the constraint table (C# 7, no network/async/threads, no runtime camera stack, no stencil Mask/custom UI shaders, no .jslib), EventSystem input module, luna.json compression rules that override Unity import settings, the BuildManager menu, and what to verify in the browser. Use instead of the generic optimize-web skill. Korean triggers — 빌드, 배포, 번들 크기, 용량, 압축, luna.json, 터치 안 됨, 입력, 빌드 제약, 브라우저 확인, Playworks, Luna.
+description: Use when building or deploying the playable ad with Playworks (Luna SDK), checking a change against the hard build constraints, optimizing bundle size, fixing touch input that works in the Editor but not in the browser, configuring asset compression, or running the browser verification checklist — the constraint table (C# 7.3 plus select 8/9 syntax, no network/threads, async only outside the game loop, no runtime camera stack, no stencil Mask/custom UI shaders, no .jslib), EventSystem input module, luna.json compression rules that override Unity import settings, the BuildManager menu, and what to verify in the browser. Use instead of the generic optimize-web skill. Korean triggers — 빌드, 배포, 번들 크기, 용량, 압축, luna.json, 터치 안 됨, 입력, 빌드 제약, 브라우저 확인, Playworks, Luna.
 ---
 
 # Playworks (Luna SDK) Build
@@ -19,7 +19,7 @@ description: Use when building or deploying the playable ad with Playworks (Luna
 ## Critical Rules
 
 - **번들 2~5MB** (네트워크마다 다름). 텍스처·오디오·폰트가 대부분을 차지한다.
-- 네트워크 요청, 비동기 로드, `Thread`/`Task`/`async`, `PlayerPrefs`/파일 I/O **전부 금지**.
+- 네트워크 요청, 비동기 로드, `Thread`/멀티스레딩, `PlayerPrefs`/파일 I/O **전부 금지**. `async`/`await` 는 게임플레이 로직에 쓰지 않는다(아래 표).
 - **런타임 URP 카메라 스택 조작 불가**, **`[DefaultExecutionOrder]` 미지원**.
 - EventSystem 은 **`Standalone Input Module`**.
 - **에셋 압축은 `luna.json` 이 결정** — Import Settings 변경은 빌드에 반영 안 됨.
@@ -29,11 +29,11 @@ description: Use when building or deploying the playable ad with Playworks (Luna
 
 | 영역 | 제약 |
 |------|------|
-| 언어 | **C# 7.0** — `async`/`await`, `record`, 패턴 매칭 확장 등 C# 8+ 불가 |
+| 언어 | **C# 7.3**(Compiler V1 + Syntax Transformer). 추가 허용: `??=`, readonly 멤버, static 로컬 함수, using 선언, target-typed `new`, 람다 discard. 불가: `record`, C# 8+ 패턴 매칭 확장, `^`/`..`, async 스트림, 기본 인터페이스 메서드. 못 바꾸는 구문은 LP2008 로 드러난다. Compiler V2(`enableLunaCompilerV2`)는 C# 9 까지 받지만 기본 off — 켜지 않는다 |
 | 크기 | 텍스처 압축, 불필요 에셋 금지, 오디오는 짧고 모노 |
 | 네트워크 | 런타임 외부 요청(CDN/API) 금지. 모든 에셋은 빌드 시점 포함 |
 | 로드 | `ResourceManager.Load<T>()`(동기)만. 씬은 동기 `SceneManager.LoadScene` |
-| 스레드 | `Thread`/`Task`/`async`/`await` 금지 — 메인 스레드만 |
+| 스레드·async | `Thread`/멀티스레딩 불가. `async`/`await` 는 빌드는 되지만 `Task.Delay` 가 `setTimeout`, continuation 이 `setImmediate` 로 돌아 **프레임 루프 밖**에서 실행된다 — `timeScale`·`GamePause`·백그라운드 탭 스로틀과 무관하고 Update 와 순서 보장이 없다. 게임플레이·연출에는 코루틴/`CoroutineUtils`/콜백을 쓴다. 성능 이점은 없다(상태 머신+`Task` 할당이 코루틴보다 크다). `async void` 의 예외는 유실된다 |
 | 저장소 | `PlayerPrefs`·파일 I/O 불가 |
 | 실행 순서 | `[DefaultExecutionOrder]`·Script Execution Order 미동작 — Awake 에서 다른 매니저 값을 읽지 않는다 |
 | 카메라 | `cameraStack.Add/Remove` 미동작 → `InGameScene` 에 미리 구성 |
