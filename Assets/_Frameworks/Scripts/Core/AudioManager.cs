@@ -78,9 +78,9 @@ namespace Core
         private bool _isReady;
 
         /// <summary>
-        /// BGM/SFX 모두 음소거된 상태 여부
+        /// BGM 또는 SFX 가 음소거된 상태 여부 — 전체 음소거 토글 UI 기준 (하나라도 꺼져 있으면 "음소거 중"으로 보고 다음 토글은 모두 켠다)
         /// </summary>
-        public bool IsMuted => _isBGMMuted && _isSFXMuted;
+        public bool IsMuted => _isBGMMuted || _isSFXMuted;
 
         #region LifeCycle
 

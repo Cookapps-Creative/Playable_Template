@@ -15,20 +15,27 @@ namespace InGame
         [SerializeField] private GameObject _soundOnGO;
         [SerializeField] private GameObject _soundOffGO;
 
-        #region LifeCycle
+        public override void ShowUI()
+        {
+            base.ShowUI();
 
-        #endregion
-
+            // 닫혔다 다시 열리거나 다른 경로로 음소거된 경우에도 아이콘이 실제 상태를 따르게 한다
+            RefreshSoundIcon(Singletons.Get<AudioManager>().IsMuted);
+        }
 
         public void OnClickSoundToggleButton()
         {
             var audioManager = Singletons.Get<AudioManager>();
 
-            bool isMuted = audioManager.IsMuted;
-            audioManager.SetMuteAll(!isMuted);
+            bool isMuted = !audioManager.IsMuted;
+            audioManager.SetMuteAll(isMuted);
+            RefreshSoundIcon(isMuted);
+        }
 
-            _soundOnGO.SetActive(isMuted);
-            _soundOffGO.SetActive(!isMuted);
+        private void RefreshSoundIcon(bool isMuted)
+        {
+            _soundOnGO.SetActive(!isMuted);
+            _soundOffGO.SetActive(isMuted);
         }
     }
 }
