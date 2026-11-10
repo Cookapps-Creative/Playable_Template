@@ -50,8 +50,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f0a5d55eb792e542b3d7954f932ef20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UIOpenAnim: {fileID: 0}
-  UICloseAnim: {fileID: 0}
 --- !u!114 &2764731575809370431
 MonoBehaviour:
   m_ObjectHideFlags: 0

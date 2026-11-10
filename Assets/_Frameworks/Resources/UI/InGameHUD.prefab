@@ -572,8 +572,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04520b1304d05b04eba2f8931268a582, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UIOpenAnim: {fileID: 0}
-  UICloseAnim: {fileID: 0}
   _soundOnGO: {fileID: 7080971581828165264}
   _soundOffGO: {fileID: 8726961776859914043}
 --- !u!114 &1288160822261142984

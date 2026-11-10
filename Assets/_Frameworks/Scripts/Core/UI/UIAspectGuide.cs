@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Core.UI
 {
@@ -11,7 +10,6 @@ namespace Core.UI
     public class UIAspectGuide : MonoBehaviour
     {
         [Tooltip("가이드 표시 여부 (씬 뷰에만 보임)")]
-        [FormerlySerializedAs("show")]
         [SerializeField] private bool _isShown = true;
 
 #if UNITY_EDITOR

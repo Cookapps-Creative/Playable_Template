@@ -290,8 +290,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d258db049add5d04c933c8fdbc3146e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UIOpenAnim: {fileID: 0}
-  UICloseAnim: {fileID: 0}
   _clearRootGO: {fileID: 2011078918382932047}
   _failRootGO: {fileID: 8121363696413392366}
   _introSequencer: {fileID: 7382561828988081093}
