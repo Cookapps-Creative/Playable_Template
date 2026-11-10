@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 using Utils;
 
 namespace Core.UI
@@ -18,26 +17,16 @@ namespace Core.UI
         /// UI 가 붙는 부모. 캔버스가 아니라 캔버스 하위 SafeAreaPanel 을 가리킨다.
         /// </summary>
         [Header("Default Settings")]
-        [FormerlySerializedAs("UICanvasTransform")]
-        public Transform UIRootTransform;
-        public Transform ClosedUITransform;
-        public Camera UICamera;
+        [SerializeField] private Transform _uiRootTransform;
+        [SerializeField] private Transform _closedUITransform;
 
+        protected Transform UIRootTransform => _uiRootTransform;
+        protected Transform ClosedUITransform => _closedUITransform;
+        
         // 열린 순서대로 보관. 마지막이 가장 앞에 보이는 UI. 직접 비활성화·파괴된 항목은 조회 시 정리한다
         private readonly List<BaseUI> _openUIs = new List<BaseUI>();
         private readonly Dictionary<Type, BaseUI> _closedUIPool = new Dictionary<Type, BaseUI>();
-
-    #if UNITY_EDITOR
-        /// <summary>
-        /// 에디터 전용 초기화 (씬의 UI 루트·닫힌 UI 루트·UI 카메라 연결)
-        /// </summary>
-        public virtual void Init(Transform uiRootTransform, Transform closedUITransform, Camera uiCamera)
-        {
-            UIRootTransform = uiRootTransform;
-            ClosedUITransform = closedUITransform;
-            UICamera = uiCamera;
-        }
-    #endif
+        
 
         /// <summary>
         /// 특정 UI 를 연다. 이미 열려 있으면 경고 후 그 인스턴스를 반환하고, 로드 실패 시 null.
@@ -62,13 +51,14 @@ namespace Core.UI
                 return null;
             }
 
-            ui.Init(UIRootTransform);
+            ui.Init(_uiRootTransform);
             ui.transform.SetAsLastSibling();
             ui.gameObject.SetActive(true);
             _openUIs.Add(ui);
 
             ui.SetInfo(uiData);
             ui.ShowUI();
+            StartCoroutine(RefreshSortingNextFrame(ui));
 
             return (TUI)ui;
         }
@@ -85,7 +75,7 @@ namespace Core.UI
 
             _openUIs.Remove(ui);
             ui.gameObject.SetActive(false);
-            ui.transform.SetParent(ClosedUITransform, false);
+            ui.transform.SetParent(_closedUITransform, false);
             _closedUIPool[ui.GetType()] = ui;
         }
 
@@ -171,9 +161,11 @@ namespace Core.UI
             if (uiObjPrefab == null)
                 return null;
 
-            return Instantiate(uiObjPrefab, UIRootTransform, false).GetComponent<BaseUI>();
+            return Instantiate(uiObjPrefab, _uiRootTransform, false).GetComponent<BaseUI>();
         }
 
+        // Luna는 처음 켜진 하위 캔버스의 정렬 오버라이드를 적용하지 않음
+        // 다음 프레임에 한 번 껏다 켜 순서를 다시 잡게 처리
         private IEnumerator RefreshSortingNextFrame(BaseUI ui)
         {
             yield return null;
@@ -212,7 +204,7 @@ namespace Core.UI
                 return null;
 
             ui.gameObject.SetActive(false);
-            ui.transform.SetParent(ClosedUITransform, false);
+            ui.transform.SetParent(_closedUITransform, false);
             _closedUIPool[typeof(TUI)] = ui;
             return (TUI)ui;
         }

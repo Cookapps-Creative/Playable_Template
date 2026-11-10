@@ -899,9 +899,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45d90560a6495d447afdda41bc6ebb92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  UIRootTransform: {fileID: 27549711}
-  ClosedUITransform: {fileID: 276238771}
-  UICamera: {fileID: 1802608959}
+  _uiRootTransform: {fileID: 27549711}
+  _closedUITransform: {fileID: 276238771}
 --- !u!1 &1314583578
 GameObject:
   m_ObjectHideFlags: 0
