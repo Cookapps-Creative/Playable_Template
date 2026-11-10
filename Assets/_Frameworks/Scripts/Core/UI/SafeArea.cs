@@ -18,6 +18,8 @@ namespace Core.UI
         private CanvasScaler _canvasScaler;
         private Rect _lastSafeArea = Rect.zero;
         private Vector2Int _lastScreenSize = Vector2Int.zero;
+        private SafeAreaConfig _config;
+        private bool _isConfigResolved;   // ConfigManager 가 등록된 뒤 한 번만 조회 (없으면 에러 로그가 매 프레임 나지 않게)
 
         private void Awake()
         {
@@ -52,7 +54,7 @@ namespace Core.UI
         /// 광고 매체(웹뷰·iframe)는 노치·둥근 모서리를 safeArea 로 알려주지 않을 때가 많다 —
         /// 기기가 준 safeArea 와 대시보드 최소 여백 중 더 안쪽을 쓴다
         /// </summary>
-        private static Rect ResolveSafeArea()
+        private Rect ResolveSafeArea()
         {
             Rect safe = Screen.safeArea;
             float width = Screen.width;
@@ -79,11 +81,18 @@ namespace Core.UI
             return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
         }
 
-        // Awake 에서도 불리므로 TryGet — 매니저가 아직 없으면 null (기본 상수 사용)
-        private static SafeAreaConfig ResolveConfig()
+        // Awake 에서도 불리므로 TryGet — 매니저가 아직 없으면 null(기본 상수 사용)이고 다음 프레임에 다시 시도한다.
+        // 매니저가 있으면 결과를 캐시한다 (없는 설정은 Get 이 에러를 한 번만 남긴다)
+        private SafeAreaConfig ResolveConfig()
         {
+            if (_isConfigResolved) return _config;
+
             ConfigManager manager;
-            return Singletons.TryGet(out manager) ? manager.Get<SafeAreaConfig>() : null;
+            if (!Singletons.TryGet(out manager)) return null;
+
+            _config = manager.Get<SafeAreaConfig>();
+            _isConfigResolved = true;
+            return _config;
         }
 
         private void ApplySafeArea(Rect safeArea)
