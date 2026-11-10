@@ -17,25 +17,24 @@ namespace Core.UI
         // 0 나누기 방지용 최소 범위
         private const float MIN_RANGE = 0.0001f;
         private const int VERTEX_COUNT_PER_CHARACTER = 4;
+        private const int GRADIENT_SAMPLES = 64;   // 정점마다 Gradient.Evaluate 를 부르지 않도록 미리 샘플링
 
-        [Tooltip("적용할 그라데이션 (키 위치는 자유)")]
-        [SerializeField] private Gradient _gradient;
-        [Tooltip("그라데이션 시작 위치 이동 (0 = 텍스트 시작점)")]
-        [Range(-1f, 1f)] [SerializeField] private float _offset = 0f;
-        [Tooltip("그라데이션 폭 배율 (클수록 좁은 구간에 몰린다)")]
-        [Range(0.01f, 5f)] [SerializeField] private float _scale = 1f;
-        [Tooltip("가로 대신 세로 방향으로 적용")]
-        [SerializeField] private bool _isVertical = false;
+        [SerializeField] private Gradient _gradient;                              // 키 위치는 자유
+        [SerializeField, Range(-1f, 1f)] private float _offset = 0f;              // 시작 위치 이동 (0 = 텍스트 시작점)
+        [SerializeField, Range(0.01f, 5f)] private float _scale = 1f;             // 폭 배율 (클수록 좁은 구간에 몰린다)
+        [SerializeField] private bool _isVertical = false;                        // 가로 대신 세로 방향
 
         private TMP_Text _text;
+        private Color32[] _lut;
         // Apply 안의 ForceMeshUpdate 가 TEXT_CHANGED_EVENT 를 다시 쏘기 때문에 재진입을 막는다.
         private bool _isApplying;
 
         private void OnEnable()
         {
             _text = GetComponent<TMP_Text>();
+            BuildLut();
             TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
-            Apply();
+            Apply(true);
         }
 
         private void OnDisable()
@@ -47,28 +46,34 @@ namespace Core.UI
         {
             if (isActiveAndEnabled)
             {
-                Apply();
+                BuildLut();
+                Apply(true);
             }
         }
 
+        // TMP 는 메시를 다 만든 뒤 이 이벤트를 쏜다 — 다시 만들 필요 없이 색만 입힌다
         private void OnTextChanged(UnityEngine.Object obj)
         {
             if (obj == _text)
             {
-                Apply();
+                Apply(false);
             }
         }
 
-        public void Apply()
+        /// <summary>현재 메시에 그라데이션을 입힌다. isForceMeshUpdate 는 메시가 아직 없을 수 있는 시점(켜짐·인스펙터 변경)에만 true.</summary>
+        public void Apply(bool isForceMeshUpdate)
         {
-            if (_text == null || _gradient == null || _isApplying)
+            if (_text == null || _gradient == null || _lut == null || _isApplying)
             {
                 return;
             }
 
-            _isApplying = true;
-            _text.ForceMeshUpdate();
-            _isApplying = false;
+            if (isForceMeshUpdate)
+            {
+                _isApplying = true;
+                _text.ForceMeshUpdate();
+                _isApplying = false;
+            }
 
             TMP_TextInfo textInfo = _text.textInfo;
             if (textInfo.characterCount == 0)
@@ -95,11 +100,26 @@ namespace Core.UI
                 {
                     float position = _isVertical ? meshInfo.vertices[vertexIndex + j].y : meshInfo.vertices[vertexIndex + j].x;
                     float t = Mathf.Clamp01(((position - min) / range - _offset) * _scale);
-                    meshInfo.colors32[vertexIndex + j] = _gradient.Evaluate(t);
+                    meshInfo.colors32[vertexIndex + j] = _lut[Mathf.RoundToInt(t * (GRADIENT_SAMPLES - 1))];
                 }
             }
 
             _text.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
+        }
+
+        private void BuildLut()
+        {
+            if (_gradient == null)
+            {
+                _lut = null;
+                return;
+            }
+
+            if (_lut == null) _lut = new Color32[GRADIENT_SAMPLES];
+            for (int i = 0; i < GRADIENT_SAMPLES; i++)
+            {
+                _lut[i] = _gradient.Evaluate(i / (float)(GRADIENT_SAMPLES - 1));
+            }
         }
     }
 }
