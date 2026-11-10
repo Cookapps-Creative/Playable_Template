@@ -82,7 +82,7 @@ pause.SetBaseTimeScale(1.5f);       // 정지가 아닐 때의 배속 (정지 �
 pause.PausedChanged += isPaused => { };
 ```
 
-- `PauseReason.System` 은 Luna `OnPause`/`OnResume` 이 자동으로 건다 — 게임 코드는 직접 `Pause(System)` 하지 않는다
+- `PauseReason.System` 은 `PlayworksManager` 가 Luna `OnPause`/`OnResume` 을 받아 건다 — 게임 코드는 직접 `Pause(System)` 하지 않는다
   (연동 상세 → `playworks-lifecycle`).
 - 사유는 플래그라 겹칠 수 있고, 모든 사유가 풀려야 재개된다.
 - 에디터 테스트: GamePause 컴포넌트 컨텍스트 메뉴 **Test/Luna OnPause · OnResume**.
@@ -116,7 +116,7 @@ UnityEngine.SceneManagement.SceneManager.LoadScene(
 
 - `get_scene_hierarchy` 로 위 씬 구성과 일치하는지 확인.
 - `editor_play` → 시작 조작 → `console` 에 `[InGameManager::OnGameStarted]` 와 에러 0 → 종료 후 `capture_game_view` 로 EndCard.
-- 일시정지: `eval` 로 `Pause(PauseReason.System)` → `Time.timeScale`·`AudioListener.pause` 확인.
+- 일시정지: `eval` 로 `Pause(PauseReason.System)` → `Time.timeScale`·`AudioListener.pause`(에디터) 확인.
 
 ## References
 

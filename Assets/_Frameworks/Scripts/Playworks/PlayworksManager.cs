@@ -3,6 +3,11 @@ using Utils;
 
 namespace Playworks
 {
+    /// <summary>
+    /// Luna 생명주기, 설치 유도의 단일 진입점
+    /// 게잍 코드는 InGameManager, CTAButton을 통해서만 이곳에 닿음
+    /// 광고 컨테이너의 OnPause/OnResume은 GamePause의 System 사유로 넘긴다
+    /// </summary>
     public class PlayworksManager : SingletonBehaviour<PlayworksManager>
     {
         #region LifeCycle
@@ -15,8 +20,8 @@ namespace Playworks
 
             Log.Info("[PlayworksManager::Awake]");
 
-            // Luna OnPause/OnResume 처리(timeScale·오디오·입력 정지)는 GamePause 가 담당한다. 부팅 시 생성을 보장해 이벤트를 놓치지 않게 한다
-            Singletons.Get<GamePause>();
+            Luna.Unity.LifeCycle.OnPause += OnLunaPaused;
+            Luna.Unity.LifeCycle.OnResume += OnLunaResumed;
         }
 
         protected override void OnSingletonDestroy()
@@ -24,6 +29,9 @@ namespace Playworks
             base.OnSingletonDestroy();
 
             Log.Info("[PlayworksManager::OnDestroy]");
+            
+            Luna.Unity.LifeCycle.OnPause -= OnLunaPaused;
+            Luna.Unity.LifeCycle.OnResume -= OnLunaResumed;
         }
 
         #endregion
@@ -57,6 +65,28 @@ namespace Playworks
                 : PlayableAnalyticsEvent.Failed);
 
             Luna.Unity.LifeCycle.GameEnded();
+        }
+
+        // 스토어 이동. 에디터에서는 로그만 남음
+        public void InstallFullGame()
+        {
+            Log.Info("[PlayworksManager::InstallFullGame]");
+            
+#if UNITY_LUNA
+            Luna.Unity.Playable.InstallFullGame();
+#endif
+        }
+
+        // 광고 컨테이너 정지 - GamePause System
+        private void OnLunaPaused()
+        {
+            Singletons.Get<GamePause>().Pause(PauseReason.System);
+        }
+
+        // 광고 컨테이너 재개 - GamePause System
+        private void OnLunaResumed()
+        {
+            Singletons.Get<GamePause>().Resume(PauseReason.System);
         }
     }
 }

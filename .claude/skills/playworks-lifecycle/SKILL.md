@@ -14,14 +14,14 @@ description: Use when wiring the ad's start/end into the Playworks (Luna) runtim
 - 다루지 않는 것: 분석 이벤트 → `playworks-analytics`. 대시보드 변수 → `playworks-config`. 빌드 제약·입력·압축 → `playworks-build`.
   게임 흐름(`InGameManager`)·메뉴 정지·재시작 → `playable-scenes`.
 
-**핵심 파일** — `Scripts/Playworks/PlayworksManager.cs` · `Scripts/Core/GamePause.cs` · `Scripts/InGame/UI/CTAButton.cs` ·
+**핵심 파일** — `Scripts/Playworks/PlayworksManager.cs` · `Scripts/Core/GamePause.cs` · `Scripts/Playworks/CTAButton.cs` ·
 `Scripts/Core/Localization/LocalizationManager.cs`(언어 해석)
 
 ## Critical Rules
 
 - 게임 코드는 **`InGameManager.OnGameStarted()` / `OnGameEnded(bool)`** 만 부른다. `PlayworksManager`·`Luna.Unity.LifeCycle` 직접 호출 금지.
 - `PauseReason.System` 은 Luna 가 건다 — 게임 코드가 `Pause(System)` 하지 않는다.
-- CTA 는 `CTAButton` 컴포넌트를 버튼에 붙이는 것으로 끝. `InstallFullGame` 을 다른 곳에서 부르지 않는다.
+- CTA 는 `CTAButton` 컴포넌트를 버튼에 붙이는 것으로 끝. SDK 의 `InstallFullGame` 은 `PlayworksManager.InstallFullGame()` 만 호출한다.
 - `Luna.Unity.*` 를 새로 쓰는 코드는 **`#if UNITY_LUNA`** 로 감싼다.
 - 시작/종료는 **한 번씩**. `_isGameStarted`/`_isGameEnded` 가드가 중복을 막지만 로직도 그 전제로 짠다.
 
@@ -41,24 +41,27 @@ InGameManager.OnGameEnded(isCleared)     클리어 / 실패 / 무조작 종료
 ## 일시정지 · 재개 — `GamePause` System 사유
 
 ```
-Luna.Unity.LifeCycle.OnPause  → GamePause.Pause(PauseReason.System)   timeScale 0 · AudioListener.pause · EventSystem 비활성
-Luna.Unity.LifeCycle.OnResume → GamePause.Resume(PauseReason.System)
+Luna.Unity.LifeCycle.OnPause  → PlayworksManager.OnLunaPaused  → GamePause.Pause(PauseReason.System)
+                                   timeScale 0 · 오디오 정지(Luna: AudioListener.volume 0 / 에디터: AudioListener.pause) · EventSystem 비활성
+Luna.Unity.LifeCycle.OnResume → PlayworksManager.OnLunaResumed → GamePause.Resume(PauseReason.System)
 ```
 
-- 구독은 `GamePause.OnSingletonAwake` 안의 `#if UNITY_LUNA` 블록. `PlayworksManager` 가 부팅 시 `GamePause` 생성을 보장한다.
+- 구독은 `PlayworksManager.OnSingletonAwake` 가 한다(`#if` 없음 — 에디터 스텁은 이벤트가 오지 않을 뿐). `GamePause` 는 Luna 를 모르는 순수 정지 상태 관리자다.
+  **`PlayworksManager` 는 씬에 배치돼 있어야** 첫 탭 전에 오는 OnPause 도 받는다.
 - 사유는 플래그라 `Menu` 와 겹칠 수 있고 **모든 사유가 풀려야** 재개된다. 메뉴 정지·배속·재시작 규칙은 `playable-scenes`.
 - 에디터 테스트: `GamePause` 컴포넌트 컨텍스트 메뉴 **Test/Luna OnPause · OnResume**.
 
 ## CTA — `CTAButton`
 
-- `Button.onClick` 에서 `#if UNITY_LUNA` 로 `Luna.Unity.Playable.InstallFullGame()` 을 호출한다. 에디터에선 로그만.
+- `Button.onClick` → `PlayworksManager.InstallFullGame()`. SDK 호출(`#if UNITY_LUNA` `Luna.Unity.Playable.InstallFullGame()`)은 PlayworksManager 안에 있다. 에디터에선 로그만.
+- `Scripts/Playworks/` 에 있어 씬·네임스페이스에 묶이지 않는다 — Title/Lobby 등 어느 씬의 버튼에도 그대로 붙인다.
 - 엔드카드 외에 상시 CTA 를 두려면 같은 컴포넌트를 붙인다. 기본은 엔드카드 CTA 하나.
 
 ## `#if UNITY_LUNA` 와 에디터 스텁
 
 - Playworks 패키지는 에디터용 `Luna.Unity.*` 스텁을 제공한다. **본문이 비어 있거나 예외를 던지는** 멤버가 섞여 있어, 반환값을 쓰는 호출은 반드시 `#if UNITY_LUNA` 로 감싸고 `#else` 에 에디터 대체값을 둔다.
 - `UNITY_LUNA` 는 Playworks 빌드가 정의한다 — `BuildManager` 의 DEV/TEST/REAL 심볼과는 별개.
-- 현재 `#if UNITY_LUNA` 를 쓰는 곳: `GamePause`(Pause/Resume 구독), `LocalizationManager`(기기 언어), `CTAButton`, `Core/UI/UIParticle`(파티클 채널 읽기).
+- 현재 `#if UNITY_LUNA` 를 쓰는 곳: `GamePause`(AudioListener pause/volume 분기), `LocalizationManager`(기기 언어), `PlayworksManager.InstallFullGame`, `Core/UI/UIParticle`(파티클 채널 읽기).
 
 ## 기기 언어
 
@@ -74,7 +77,7 @@ Luna.Unity.LifeCycle.OnResume → GamePause.Resume(PauseReason.System)
 ## Verify
 
 - `editor_play` → 첫 터치 → `console` 에 `[InGameManager::OnGameStarted]` / 종료 시 `[PlayworksManager::OnGameEnded]` 가 각 1회.
-- `eval` 로 `Singletons.Get<GamePause>().Pause(PauseReason.System)` → `Time.timeScale == 0`, `AudioListener.pause == true` → `Resume` 복귀.
+- `eval` 로 `Singletons.Get<GamePause>().Pause(PauseReason.System)` → `Time.timeScale == 0`, `AudioListener.pause == true`(에디터. Luna 빌드는 `AudioListener.volume == 0`) → `Resume` 복귀.
 - CTA·실제 Pause/Resume·언어는 **Playworks 빌드를 브라우저에서** 확인한다 (`playworks-build` 의 체크리스트).
 
 ## References

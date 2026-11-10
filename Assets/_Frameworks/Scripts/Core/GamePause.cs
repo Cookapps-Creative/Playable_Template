@@ -49,8 +49,6 @@ namespace Core
             Log.Info("[GamePause::Awake]");
 
             _baseTimeScale = Time.timeScale;
-            Luna.Unity.LifeCycle.OnPause += OnSystemPaused;
-            Luna.Unity.LifeCycle.OnResume += OnSystemResumed;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
@@ -59,9 +57,7 @@ namespace Core
             base.OnSingletonDestroy();
 
             Log.Info("[GamePause::OnDestroy]");
-
-            Luna.Unity.LifeCycle.OnPause -= OnSystemPaused;
-            Luna.Unity.LifeCycle.OnResume -= OnSystemResumed;
+            
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -120,16 +116,6 @@ namespace Core
             }
         }
 
-        private void OnSystemPaused()
-        {
-            Pause(PauseReason.System);
-        }
-
-        private void OnSystemResumed()
-        {
-            Resume(PauseReason.System);
-        }
-
         // 정지 중 로드된 씬의 EventSystem 도 끈다 (sceneLoaded 는 새 씬의 Awake/OnEnable 이후 호출된다)
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
@@ -169,13 +155,5 @@ namespace Core
                 _disabledEventSystem.enabled = true;
             _disabledEventSystem = null;
         }
-
-    #if UNITY_EDITOR
-        [ContextMenu("Test/Luna OnPause")]
-        private void TestSystemPause() => OnSystemPaused();
-
-        [ContextMenu("Test/Luna OnResume")]
-        private void TestSystemResume() => OnSystemResumed();
-    #endif
     }
 }
