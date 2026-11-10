@@ -73,6 +73,7 @@ namespace InGame
         public void OnGameStarted()
         {
             if (_isGameStarted) return;
+            _isGameStarted = true;
 
             Log.Info("[InGameManager::OnGameStarted]");
 
@@ -84,14 +85,13 @@ namespace InGame
 
             // TODO: 적 소환, 배경음악 재생 등 게임 시작 처리
             // Singletons.Get<AudioManager>().PlayBGM(BGMType.Count);
-
-            _isGameStarted = true;
         }
 
         public void OnGameEnded(bool isCleared)
         {
-            if (_isGameEnded) return;
-
+            if (!_isGameStarted ||_isGameEnded) return;
+            _isGameEnded = true;
+            
             Log.Info($"[InGameManager::OnGameEnded] isCleared: {isCleared}");
 
             Singletons.Get<GamePause>().SetBaseTimeScale(0f);
@@ -102,8 +102,6 @@ namespace InGame
             
             // TODO: 적 소환 중지 등 게임 종료 처리
             Singletons.Get<AudioManager>().StopAll();
-
-            _isGameEnded = true;
         }
 
         #endregion

@@ -24,6 +24,7 @@ namespace Core.UI
         [SerializeField, Range(0f, 1f)] private float _alphaPeakTime = 0.5f;   // 가장 진한 시점 (주기 비율)
         [Header("Spin")]
         [SerializeField] private float _spinSpeed;                   // 도/초, 시계 방향이 양수
+        [SerializeField] private bool _isUseUnscaledTime = true;
 
         private Graphic _graphic;
         private Vector3 _baseScale;
@@ -50,11 +51,12 @@ namespace Core.UI
 
         private void Update()
         {
-            _clock += Time.deltaTime;
+            float dt = _isUseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            _clock += dt;
             float t = _clock - _phase;
             Apply(t < 0f ? -1f : Mathf.Repeat(t, _period) / _period);
             if (_spinSpeed != 0f)
-                transform.Rotate(0f, 0f, -_spinSpeed * Time.deltaTime);
+                transform.Rotate(0f, 0f, -_spinSpeed * dt);
         }
 
         #endregion

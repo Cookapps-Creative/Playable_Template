@@ -98,13 +98,17 @@ namespace Core
         {
             Log.Info("[AudioManager::Start]");
 
-            var config = Singletons.Get<ConfigManager>().Get<AudioConfig>();
-            if (config != null)
+            ConfigManager configManager;
+            if (Singletons.TryGet(out configManager))
             {
-                _bgmVolume = config.BGMVolume;
-                _sfxVolume = config.SFXVolume;
+                var config = configManager.Get<AudioConfig>();
+                if (config != null)
+                {
+                    _bgmVolume = config.BGMVolume;
+                    _sfxVolume = config.SFXVolume;
+                }
             }
-
+            
             ApplyBGMMixerVolume();
             ApplySFXMixerVolume();
         }

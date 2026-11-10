@@ -57,6 +57,9 @@ namespace Core
                 return;
 
             _cache.Remove(path);
+            if (resource is GameObject || resource is Component)
+                return;
+            
             Resources.UnloadAsset(resource);
         }
 

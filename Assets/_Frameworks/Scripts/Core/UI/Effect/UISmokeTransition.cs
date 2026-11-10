@@ -100,7 +100,7 @@ namespace Core.UI
         public Tween DOProgress(float to, float duration)
         {
             float from = _progress;
-            return new Tween(duration, t => Progress = Mathf.LerpUnclamped(from, to, t));
+            return TweenManager.Run(new Tween(duration, t => Progress = Mathf.LerpUnclamped(from, to, t)));
         }
 
         private void EnsureBuilt()
