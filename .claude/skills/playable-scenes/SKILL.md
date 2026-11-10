@@ -69,7 +69,8 @@ Singletons.Get<InGameManager>().OnGameEnded(isCleared);   // 클리어 성공/�
 
 - `_isGameStarted`/`_isGameEnded` 가드가 중복 호출을 막는다.
 - **무조작 종료**: `GameplayConfig.IdleEndSeconds`(0=끔) 동안 입력이 없으면 `InGameManager.Update` 가
-  `OnGameEnded(false)` 를 호출한다. unscaled 시간 기준, `GamePause.IsPaused` 중에는 세지 않고 프레임당 가산은 0.1초로 제한한다.
+  `OnGameEnded(false)` 를 호출한다. 입력 감지·유휴 시간은 `Core/InputIdleTracker`(자동 생성, unscaled·정지 제외·프레임당 0.1초 상한)가 한 곳에서 세고,
+  게임 시작 이후의 유휴만 센다. 같은 트래커를 `UIIdleHint`(유휴 힌트)와 `AudioManager`(첫 입력 오디오 잠금 해제)도 쓴다.
 - 진행도 마일스톤(25/50/75%)만 게임 로직에서 직접 발화한다. 크리에이티브 파라미터는 `ConfigManager.Get<GameplayConfig>()` 로 읽는다 (→ `playworks-config`).
 
 ## 일시정지 · 배속 — `GamePause`

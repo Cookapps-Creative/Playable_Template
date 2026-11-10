@@ -23,8 +23,8 @@ namespace InGame
         /// <summary>재도전 가능 여부 — 대시보드 MaxRetryCount 안에서만</summary>
         public bool CanRetry => _retryCount < _maxRetryCount;
 
-        // 무조작 종료: 마지막 입력 이후 경과 시간(unscaled, 일시정지 중 제외)
-        private float _idleElapsed;
+        // 무조작 종료 기준점 — 게임 시작 이후의 유휴만 센다 (InputIdleTracker.Now 기준)
+        private float _gameStartedAt;
 
         #region LifeCycle
 
@@ -96,7 +96,7 @@ namespace InGame
             Log.Info("[InGameManager::OnGameStarted]");
 
             Singletons.Get<GamePause>().SetBaseTimeScale(_timeScale);
-            _idleElapsed = 0f;
+            _gameStartedAt = Singletons.Get<InputIdleTracker>().Now;
 
             Singletons.Get<PlayworksManager>().OnGameStarted();
             Singletons.Get<InGameUIManager>().OnGameStarted();
@@ -148,30 +148,18 @@ namespace InGame
         #region Idle End
 
         /// <summary>
-        /// 무조작 종료. _idleEndSeconds 가 0 이면 비활성.
+        /// 무조작 종료. _idleEndSeconds 가 0 이면 비활성. 입력·정지·긴 프레임 처리는 InputIdleTracker 가 한다.
         /// </summary>
         private void UpdateIdleEnd()
         {
             if (!_isGameStarted || _isGameEnded || _idleEndSeconds <= 0f) return;
-            if (Singletons.Get<GamePause>().IsPaused) return;
 
-            if (HasAnyInput())
-            {
-                _idleElapsed = 0f;
-                return;
-            }
-
-            // 탭 전환·에디터 정지 등으로 한 프레임이 길어져도 즉시 종료되지 않도록 프레임당 가산 상한
-            _idleElapsed += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            if (_idleElapsed < _idleEndSeconds) return;
+            var tracker = Singletons.Get<InputIdleTracker>();
+            float idleSince = Mathf.Max(tracker.LastInputAt, _gameStartedAt);
+            if (tracker.Now - idleSince < _idleEndSeconds) return;
 
             Log.Info($"[InGameManager::UpdateIdleEnd] idle for {_idleEndSeconds}s - ending game");
             OnGameEnded(false);
-        }
-
-        private static bool HasAnyInput()
-        {
-            return Input.anyKeyDown || Input.GetMouseButtonDown(0) || Input.touchCount > 0;
         }
 
         #endregion
