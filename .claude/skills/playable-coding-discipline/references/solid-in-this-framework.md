@@ -25,7 +25,7 @@
 
 ## I — 인터페이스 분리 (ISP)
 
-- `IDamageable` / `IReadOnlyReactiveValue<T>` / `IPoolObject` 처럼 좁게 나눈다.
+- `IDamageable` / `IReadOnlyReactiveValue<T>` / `IPoolCallbacks` 처럼 좁게 나눈다. 구현 하나·소비자 0 인 인터페이스는 두지 않는다 (삭제가 추가를 이긴다).
 - 게임 로직이 안 맞으면 `ICollectable` / `IMergable` 등 전용 인터페이스를 정의한다.
 
 ## D — 의존 역전 (DIP)

@@ -1,13 +1,11 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using Utils;
 
 namespace Core.Pool
 {
-    public class PooledObject : MonoBehaviour, IPoolObject
+    public class PooledObject : MonoBehaviour
     {
-        public event Action OnPoolAction;
         public IPoolBase OwnPool { get; set; }
         public Transform Parent { get; set; }
 
@@ -73,9 +71,6 @@ namespace Core.Pool
 
             StartCoroutine(ReturnDelayedCo(delaySeconds, _rentVersion));
         }
-
-        public void InvokePoolAction() => OnPoolAction?.Invoke();
-        public void ReleasePoolAction() => OnPoolAction = null;
 
         /// <summary>ObjectPool.Get 이 OnGet 직후 호출한다.</summary>
         internal void NotifyRented()
