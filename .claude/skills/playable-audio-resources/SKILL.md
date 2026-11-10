@@ -20,7 +20,7 @@ description: Use when playing sound or loading assets in this playable-ad projec
 
 - **`AudioSource` 직접 생성·제어 금지** — `AudioManager` API 만.
 - **`Resources.Load` 직접 호출 금지** — `Singletons.Get<ResourceManager>().Load<T>(path)`.
-- **`LoadAsync` 금지**(코드에 있지만 빌드에서 동작 보장 없음), **Addressables 금지**.
+- **비동기 로드 금지** — `ResourceManager` 에 `LoadAsync` 는 없다(Luna 에서 동작 보장 없음). **Addressables 금지**.
 - 볼륨은 `AudioConfig` 에셋(대시보드 노출)이 결정한다 — `AudioManager.Start` 가 `ConfigManager.Get<AudioConfig>()` 로 읽는다. 코드에 하드코딩하지 않는다.
 
 ## 오디오 — `AudioManager`

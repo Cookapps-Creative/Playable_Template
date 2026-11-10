@@ -1,6 +1,6 @@
 ---
 name: playworks-build
-description: Use when building or deploying the playable ad with Playworks (Luna SDK), checking a change against the hard build constraints, optimizing bundle size, fixing touch input that works in the Editor but not in the browser, configuring asset compression, or running the browser verification checklist — the constraint table (C# 7.3 plus select 8/9 syntax, no network/threads, async only outside the game loop, no runtime camera stack, no stencil Mask/custom UI shaders, no .jslib), EventSystem input module, luna.json compression rules that override Unity import settings, the BuildManager menu, and what to verify in the browser. Use instead of the generic optimize-web skill. Korean triggers — 빌드, 배포, 번들 크기, 용량, 압축, luna.json, 터치 안 됨, 입력, 빌드 제약, 브라우저 확인, Playworks, Luna.
+description: Use when building or deploying the playable ad with Playworks (Luna SDK), checking a change against the hard build constraints, optimizing bundle size, fixing touch input that works in the Editor but not in the browser, configuring asset compression, or running the browser verification checklist — the constraint table (C# 7.3 plus select 8/9 syntax, no network/threads, async only outside the game loop, no runtime camera stack, no stencil Mask/custom UI shaders, no .jslib), EventSystem input module, luna.json compression rules that override Unity import settings, the Playworks build window, and what to verify in the browser. Use instead of the generic optimize-web skill. Korean triggers — 빌드, 배포, 번들 크기, 용량, 압축, luna.json, 터치 안 됨, 입력, 빌드 제약, 브라우저 확인, Playworks, Luna.
 ---
 
 # Playworks (Luna SDK) Build
@@ -44,8 +44,7 @@ description: Use when building or deploying the playable ad with Playworks (Luna
 
 ## 빌드 실행
 
-에디터 메뉴 **PlayableAds > Build > Set AOS DEV / TEST / REAL Build Settings** 로 심볼을 고른 뒤 **Start AOS Build** (`BuildManager`).
-Playworks 창(Window > Luna/Playworks)에서 빌드하면 산출물은 `LunaTemp/` 아래, 에셋별 크기는 `LunaTemp/stage3/stats.json`(base64 기준).
+Playworks 창(Window > Luna/Playworks)에서 빌드한다. 별도 빌드 메뉴나 DEV/TEST/REAL 심볼은 없다 (APK 빌드용 `BuildManager` 는 제거됨). 산출물은 `LunaTemp/` 아래, 에셋별 크기는 `LunaTemp/stage3/stats.json`(base64 기준).
 
 ## EventSystem · 입력
 

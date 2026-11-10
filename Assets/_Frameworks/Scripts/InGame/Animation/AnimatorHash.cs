@@ -15,6 +15,6 @@ namespace InGame
         public static readonly int DEAD = Animator.StringToHash("DEAD");
 
         // AnimationEvent.data 문자열 상수. 애니메이션 클립의 이벤트에서 data로 전달되는 이름과 매칭
-        public static string AtkEvent = "ATK";
+        public const string AtkEvent = "ATK";
     }
 }

@@ -1,5 +1,3 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Utils;
@@ -48,36 +46,6 @@ namespace Core
 
             _cache[path] = resource;
             return resource;
-        }
-
-        /// <summary>
-        /// 리소스를 비동기 로드. 이미 캐시된 경우 즉시 콜백 호출
-        /// </summary>
-        public void LoadAsync<T>(string path, Action<T> onComplete) where T : UnityEngine.Object
-        {
-            if (_cache.TryGetValue(path, out var cached))
-            {
-                onComplete?.Invoke(cached as T);
-                return;
-            }
-
-            StartCoroutine(LoadAsyncCo<T>(path, onComplete));
-        }
-
-        private IEnumerator LoadAsyncCo<T>(string path, Action<T> onComplete) where T : UnityEngine.Object
-        {
-            var request = Resources.LoadAsync<T>(path);
-            yield return request;
-
-            if (request.asset == null)
-            {
-                Log.Error($"[ResourceManager::LoadAsync] {path} not found.");
-                onComplete?.Invoke(null);
-                yield break;
-            }
-
-            _cache[path] = request.asset;
-            onComplete?.Invoke(request.asset as T);
         }
 
         /// <summary>
