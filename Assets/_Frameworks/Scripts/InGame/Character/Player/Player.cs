@@ -1,5 +1,3 @@
-using Utils;
-
 namespace InGame
 {
     /// <summary>
@@ -15,20 +13,6 @@ namespace InGame
 
         // Player 고유 필드/로직을 여기에 추가
         // 예) 스킬 쿨타임, 장착 장비, 조작 입력 등
-
-        #region LifeCycle
-
-        public override void OnGet()
-        {
-            base.OnGet();
-
-            Log.Info($"[Player::OnGet] {gameObject.name}");
-
-            LoadStats();
-            ResetStats();
-        }
-
-        #endregion
 
         #region Stats
 

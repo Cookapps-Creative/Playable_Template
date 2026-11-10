@@ -1,5 +1,3 @@
-using Utils;
-
 namespace InGame
 {
     /// <summary>
@@ -15,20 +13,6 @@ namespace InGame
 
         // Companion 고유 필드/로직을 여기에 추가
         // 예) 추종 대상, 자동 공격 AI, 버프 등
-
-        #region LifeCycle
-
-        public override void OnGet()
-        {
-            base.OnGet();
-
-            Log.Info($"[Companion::OnGet] {gameObject.name}");
-
-            LoadStats();
-            ResetStats();
-        }
-
-        #endregion
 
         #region Stats
 

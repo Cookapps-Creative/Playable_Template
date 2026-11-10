@@ -30,6 +30,21 @@ namespace InGame
         public IReadOnlyReactiveValue<int> CurrentHP => _currentHP;
         public bool IsDead => _currentHP.Value <= 0;
 
+        #region LifeCycle
+
+        /// <summary>풀에서 꺼낼 때마다 스탯 사본을 다시 채우고 HP 를 최대로 되돌린다 — 하위 클래스가 기억할 필요 없이 베이스가 보장한다.</summary>
+        public override void OnGet()
+        {
+            base.OnGet();
+
+            Log.Info($"[Character::OnGet] {gameObject.name}");
+
+            LoadStats();
+            ResetStats();
+        }
+
+        #endregion
+
         #region Stats
 
         /// <summary>런타임 스탯 객체 생성. 그룹 전용 런타임 값이 있으면 하위 클래스가 override (Enemy 참고).</summary>

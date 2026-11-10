@@ -1,5 +1,3 @@
-using Utils;
-
 namespace InGame
 {
     /// <summary>
@@ -15,20 +13,6 @@ namespace InGame
 
         // Enemy 고유 필드/로직을 여기에 추가
         // 예) 드롭 골드/경험치, AI 상태, 공격 쿨타임 등
-
-        #region LifeCycle
-
-        public override void OnGet()
-        {
-            base.OnGet();
-
-            Log.Info($"[Enemy::OnGet] {gameObject.name}");
-
-            LoadStats();
-            ResetStats();
-        }
-
-        #endregion
 
         #region Stats
 
