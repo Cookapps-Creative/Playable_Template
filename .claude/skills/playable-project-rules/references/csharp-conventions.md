@@ -27,15 +27,15 @@
 
 | 폴더 (`Assets/_Frameworks/Scripts/` 기준) | 네임스페이스 | 내용 |
 |------|-------------|------|
-| `Core/` | `Core` | `ConfigManager`, `Config/ConfigAsset`, `SingletonBehaviour<T>`, `Singletons`, `PlacedInScene`, `GamePause`, `GlobalEnums`, `AudioManager`, `ResourceManager`, `BaseCameraManager<T>` |
+| `Core/` | `Core` | `ConfigManager`, `Config/ConfigAsset`, `SingletonBehaviour<T>`, `Singletons`, `PlacedInScene`, `GamePause`, `InputIdleTracker`, `OrientationWatcher`, `GlobalEnums`, `AudioManager`, `ResourceManager`, `BaseCameraManager<T>` |
 | `Core/Localization/` | `Core.Localization` | `LocalizationManager`, `LocalString`/`LocalSprite`, `LocalizedTextTMP`/`LocalizedUIImage` |
 | `Core/Pool/` | `Core.Pool` | `ObjectPoolManager`, `ObjectPool`, `PooledObject`, `PoolEntry`, `IPoolCallbacks` |
 | `Core/Reactive/` | `Core.Reactive` | `ReactiveValue<T>`, `ReactiveList<T>`, `CompositeDisposable` |
 | `Core/Tweening/` | `Core.Tweening` | `Tween`, `TweenSequence`, `TweenManager`, `UITweenMotion`, `UITweenSequencer` |
 | `Core/UI/` | `Core.UI` | `BaseUI`, `BaseUIManager<T>`, `SafeArea`, `SafeAreaBleed`, `TweenButton`, `UIAspectGuide`, `UIParticle`, `UITiledRawImage`, 이펙트 |
-| `Playworks/` | `Playworks` | `PlayworksManager`, `PlayableAnalytics`, `CTAButton`, `Config/{AudioConfig, LocalizationConfig, SafeAreaConfig}` |
+| `Playworks/` | `Playworks` | `PlayworksManager`, `PlayableAnalytics`, `CTAButton`, `Config/{AudioConfig, LocalizationConfig, SafeAreaConfig, EndCardConfig}` |
 | `Utils/` | `Utils` | `Log`, `CoroutineUtils`, `NumberFormatExtensions`(`ToUnitString` — 1.50K/26.9K 축약) |
-| `Editor/` | `Utils` | 에디터 툴 (로컬라이제이션 에디터, Tween 미리보기, `AnimationFrameCapture`) — `Assembly-CSharp-Editor` |
+| `Editor/` | `Utils` | 에디터 툴 (`PlayworksBuildValidator`, 로컬라이제이션 에디터, Tween 미리보기, `AnimationFrameCapture`) — `Assembly-CSharp-Editor` |
 | `{Common|InGame}/` | 폴더명 | 게임 코드 (`Common/Config/GameplayConfig` 등 게임 카테고리, InGame 매니저·UI) |
 
 - 새 파일은 위치한 폴더의 네임스페이스로 감싸고, 다른 네임스페이스 타입은 `using` 으로 가져온다.

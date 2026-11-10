@@ -21,19 +21,42 @@ namespace Core.UI
         private SafeAreaConfig _config;
         private bool _isConfigResolved;   // ConfigManager 가 등록된 뒤 한 번만 조회 (없으면 에러 로그가 매 프레임 나지 않게)
 
+        #region LifeCycle
+
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
             _canvasScaler = GetComponentInParent<CanvasScaler>();
-            Refresh();
+            Refresh(true);
         }
 
-        private void Update()
+        // 모든 Awake 가 끝난 뒤 — ConfigManager 의 여백 설정을 반영해 한 번 더 (Awake 시점엔 아직 없을 수 있다)
+        private void Start()
         {
-            Refresh();
+            Refresh(true);
         }
 
-        private void Refresh()
+        private void OnEnable()
+        {
+            Singletons.Get<OrientationWatcher>().Changed += OnScreenChanged;
+        }
+
+        private void OnDisable()
+        {
+            OrientationWatcher watcher;
+            if (Singletons.TryGet(out watcher))
+                watcher.Changed -= OnScreenChanged;
+        }
+
+        #endregion
+
+        // 화면 폴링은 OrientationWatcher 한 곳만 한다
+        private void OnScreenChanged()
+        {
+            Refresh(false);
+        }
+
+        private void Refresh(bool isForced)
         {
             var currentScreenSize = new Vector2Int(Screen.width, Screen.height);
             // 최소화·초기화 중 등 화면 크기가 0이면 앵커 계산 시 0으로 나누게 되므로 건너뜀
@@ -41,7 +64,7 @@ namespace Core.UI
                 return;
 
             Rect currentSafeArea = ResolveSafeArea();
-            if (currentScreenSize == _lastScreenSize && currentSafeArea == _lastSafeArea)
+            if (!isForced && currentScreenSize == _lastScreenSize && currentSafeArea == _lastSafeArea)
                 return;
 
             _lastScreenSize = currentScreenSize;
