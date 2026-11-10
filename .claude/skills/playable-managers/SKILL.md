@@ -67,7 +67,9 @@ namespace InGame                               // 폴더 = 네임스페이스
 | `ObjectPoolManager`, `InGameManager`, `PlayerManager`, `EnemyManager`, `DamageTextManager` | `[PlacedInScene]` | 씬 전용 |
 | `BaseUIManager<T>`·`BaseCameraManager<T>` 계열 | `[PlacedInScene]` (상속) | 캔버스·카메라 참조 |
 
-- `[PlacedInScene]` 매니저가 씬에 없으면 `Get` 은 **에러 로그 + null**.
+- `[PlacedInScene]` 매니저가 아직 등록 전이면(Luna 는 Awake 순서가 에디터와 다르다) `Get` 이 씬에서 찾아(`FindObjectOfType`) 반환한다 —
+  단 **그 인스턴스는 Awake 전일 수 있으므로** Awake 에서 준비하는 값에 기대는 매니저는 첫 사용 시점 가드(`AudioManager.EnsureReady` 식)를 둔다.
+  비활성 오브젝트는 못 찾는다. 씬에 아예 없으면 **에러 로그 + null**.
 - 자동 생성분은 항상 DontDestroyOnLoad. Awake 전에 접근돼도 `Get` 이 만들어 주므로 순서 문제가 없다.
 - 판정은 Luna(Bridge) 가 지원하는 `GetCustomAttributes` 로 타입당 1회 캐시한다.
 

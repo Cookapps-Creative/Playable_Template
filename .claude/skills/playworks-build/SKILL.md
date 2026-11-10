@@ -37,7 +37,7 @@ description: Use when building or deploying the playable ad with Playworks (Luna
 | 저장소 | `PlayerPrefs`·파일 I/O 불가 |
 | 실행 순서 | `[DefaultExecutionOrder]`·Script Execution Order 미동작 — Awake 에서 다른 매니저 값을 읽지 않는다 |
 | 카메라 | `cameraStack.Add/Remove` 미동작 → `InGameScene` 에 미리 구성 |
-| 렌더링 | UGUI 스텐실 `Mask`·커스텀 UI 셰이더가 제대로 그려지지 않음. Coffee `UIParticle` 패키지 미지원 → 자체 `Core.UI.UIParticle` |
+| 렌더링 | UGUI 스텐실 `Mask`·커스텀 UI 셰이더가 제대로 그려지지 않음. Coffee `UIParticle` 패키지 미지원 → 자체 `Core.UI.UIParticle`. `Image`(Tiled) 는 반복 없이 늘어남 → `UITiledRawImage`. alpha 0 UI 도 그대로 그려짐(숨기려면 `Canvas.enabled=false`). 처음 켜진 하위 캔버스의 `overrideSorting` 무시 → `BaseUIManager` 가 다음 프레임에 재적용 |
 | JS | `.jslib` 는 Luna 컴파일러가 dead code 로 제거 |
 | Luna API | `Luna.Unity.*` 는 `#if UNITY_LUNA` (→ `playworks-lifecycle`) |
 | 물리 | 불필요 Rigidbody/Collider 자제 |

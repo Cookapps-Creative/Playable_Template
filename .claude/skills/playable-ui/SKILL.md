@@ -17,7 +17,7 @@ description: Use when creating or editing UI code, UI prefabs, or canvases in th
 **핵심 파일** (네임스페이스 `Core.UI`)
 - `Core/UI/BaseUI.cs`(`BaseUI`/`BaseUIData`) · `BaseUIManager.cs`
 - 씬 — `InGame/UI/InGameUI.cs`, `InGameUIManager.cs`
-- 보조 — `SafeArea`, `FitContentScaler`, `TweenButton`, `TMPGradientOffset`, `UIParticle`, `Core/UI/Effect/*`
+- 보조 — `SafeArea`, `SafeAreaBleed`, `FitContentScaler`, `TweenButton`, `TMPGradientOffset`, `UIParticle`, `UITiledRawImage`, `Core/UI/Effect/*`
 
 ## Critical Rules
 
@@ -71,12 +71,17 @@ ui.OpenUI<EndCardUI>(new EndCardUIData { IsCleared = true });
 hud.CloseUI();                                              // 씬별 베이스가 매니저에 반납
 ui.CloseAllUI();                                            // OnClose 미호출, 구독은 해제
 ui.CloseCurrentFrontUI();
+ui.Preload<EndCardUI>();                                    // 미리 생성해 닫힌 상태로 보관 — 첫 OpenUI 의 생성 비용을 한가한 때로
 ```
 
 - 그 외 `GetActiveUI<TUI>()`, `ExistsOpenUI()`, `GetCurrentFrontUI()`. 열린 UI 는 **열린 순서 리스트**로 관리되고 마지막이 front.
 - 이미 열린 UI 를 다시 `OpenUI` 하면 경고 후 기존 인스턴스를 반환한다 — 갱신은 별도 메서드로.
 - 라이프사이클: `OpenUI` → `Init`(루트를 SafeArea 전체로 stretch) → `SetAsLastSibling` → `SetActive(true)` → `SetInfo` → `ShowUI`
   (`UIOpenAnim` + Trigger 가 `OnUIShow` 인 UI 트윈 재생).
+- Luna 대응이 `BaseUIManager` 안에 들어 있다 — 프리팹은 `UIRootTransform` 아래에 바로 생성(루트에 잠깐 두면 첫 표시 크기·정렬이 어긋남),
+  열고 다음 프레임에 하위 `Canvas` 를 껐다 켜 정렬 오버라이드를 다시 적용(Luna 는 처음 켜진 하위 캔버스의 `overrideSorting` 을 무시).
+- 첫 표시 끊김이 큰 UI(엔드카드·결과 팝업)는 한가한 때 `Preload<TUI>()` 로 미리 만든다. 첫 렌더 비용까지 미리 치르려면
+  캔버스를 끈 채 두 프레임 그리는 식으로 UI 가 직접 처리한다 — alpha 0 은 Luna 에서 그대로 그려지므로 `Canvas.enabled = false` 로 숨긴다.
 
 ## 구독 — `BaseUI.Disposables`
 
@@ -93,14 +98,18 @@ public override void SetInfo(BaseUIData uiData)
 
 ## UI 이펙트 · Luna 렌더링 제약
 
-`Core/UI/Effect/` 에 **텍스처 0장, 코드 구동** 이펙트가 있다 — `UIBreath`, `UIShineSweep`, `UIGlowHalo`,
+`Core/UI/Effect/` 에 **텍스처 0장, 코드 구동** 이펙트가 있다 — `UIBreath`, `UIPulse`, `UIShineSweep`, `UIGlint`, `UIGlowHalo`,
 `UIGhostTrail`, `UISmokeTransition`, `UIWispEmitter`, `SparkleFallEffect`. 새 연출 전에 재사용을 검토한다.
+파티클 한두 개짜리 반복 연출(빛 번짐·원 맥박)은 `UIParticle` 보다 `UIPulse` 가 싸다 — 시뮬레이션·메시 재생성 없이 크기·알파만 바꾼다.
 
 - **UGUI 스텐실 `Mask` 클리핑이 Luna 빌드에서 제대로 렌더되지 않는다** → 영역을 벗어나지 않는 쿼드/`uvRect`.
 - **커스텀 UI 셰이더가 Luna 빌드에서 그려지지 않는다**(에디터는 정상) → 기본 UI 셰이더 + CPU 로 구운 텍스처.
+- `Image` 의 **Tiled** 모드는 Luna 가 반복하지 않고 늘려 그린다 → `UITiledRawImage`(RawImage `uvRect` 로 반복).
 - Coffee `UIParticle` 패키지는 Luna 빌드 미지원. UI 위 파티클은 자체 `Core/UI/UIParticle`(ParticleSystem 을 Graphic 으로 그림,
   Luna 에서는 `ParticleSystemLowLevelApi` 채널을 읽음)을 쓴다. 하이어라키 순서대로 그려지고 Local 시뮬레이션 공간이면 캔버스 px 단위.
-  미지원: Trails·Stretched·서브 이미터·3D 회전. `_isUseRendererMaterial`(파티클 셰이더 사용)은 커스텀 UI 셰이더 영역이라 빌드 검증 후에만 켠다.
+  지원: Billboard·색·크기·Z 회전·렌더러 Pivot·Texture Sheet(Grid). 미지원: Trails·Stretched·서브 이미터·3D 회전.
+  Luna 는 Limit Velocity 의 dampen 을 프레임마다 그대로 적용하고 Local 위치에 스케일을 미리 곱해 두는데, 둘 다 `UIParticle` 이 보정한다(`#if UNITY_LUNA`).
+  `_isUseRendererMaterial`(파티클 셰이더 사용)은 커스텀 UI 셰이더 영역이라 빌드 검증 후에만 켠다.
   UI 요소 사이에 끼울 필요가 없으면 UI 카메라가 보는 `UI` 레이어의 일반 `ParticleSystem` 도 된다. **Luna 경로는 에디터에서 실행되지 않으므로 빌드로 확인한다.**
 - 제약 표 원문과 브라우저 검증 체크리스트는 `playworks-build`.
 
