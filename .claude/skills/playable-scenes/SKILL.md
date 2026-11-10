@@ -53,10 +53,12 @@ description: Use when editing the single InGameScene, wiring scene managers, imp
 ## 게임 흐름 — `InGameManager`
 
 ```csharp
-Singletons.Get<InGameManager>().OnGameStarted();          // 첫 유저 인터랙션
+// InGameManager.Start → InGameUIManager.ShowTutorial(OnGameStarted)
+//   TutorialUI 는 매니저를 모른다 — 화면 아무 곳이나 탭(PointerDown)하면 자신을 닫고 TutorialUIData.OnTapped 를 호출
+Singletons.Get<InGameManager>().OnGameStarted();          // 첫 유저 인터랙션 (게임 고유 시작 조작에서 직접 불러도 됨)
 //   → GamePause.SetBaseTimeScale(GameplayConfig.TimeScale)
 //   → PlayworksManager.OnGameStarted()   (Luna GameStarted + 분석 GameStart)
-//   → InGameUIManager.OnGameStarted()    (InGameHUD / GuideUI)
+//   → InGameUIManager.OnGameStarted()    (TutorialUI 가 남아 있으면 닫고 InGameHUD 오픈)
 
 Singletons.Get<InGameManager>().OnGameEnded(isCleared);   // 클리어 성공/실패
 //   → GamePause.SetBaseTimeScale(0)

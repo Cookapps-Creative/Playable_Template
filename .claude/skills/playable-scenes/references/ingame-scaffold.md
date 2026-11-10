@@ -19,7 +19,7 @@ Common/Config/Character/
   (종류별 구체 클래스는 프로젝트에서 추가 — 아래 "캐릭터 스탯" 의 SlimeStats 예시. 에셋은 프리팹 옆 등 아무 폴더)
   Animation/{AnimationEventReceiver, AnimatorHash}.cs
   DamageText.cs / DamageTextManager.cs
-  UI/{InGameUI, InGameUIManager, InGameHUD, GuideUI, EndCardUI, CTAButton}.cs
+  UI/{InGameUI, InGameUIManager, InGameHUD, TutorialUI, EndCardUI, CTAButton}.cs
 ```
 
 ## `Character` 베이스

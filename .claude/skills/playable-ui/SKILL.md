@@ -33,7 +33,7 @@ description: Use when creating or editing UI code, UI prefabs, or canvases in th
 ```
 InGameUIManager
   ├─ InGameUICanvas (ScreenSpaceCamera, layer=UI)
-  │    ├─ SafeAreaPanel ─ InGameHUD / GuideUI / EndCardUI …
+  │    ├─ SafeAreaPanel ─ InGameHUD / TutorialUI / EndCardUI …
   │    └─ ClosedUI
   └─ InGameUICamera (Overlay, cullingMask=UI)
 ```

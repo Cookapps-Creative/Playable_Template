@@ -1,5 +1,4 @@
-using System.Collections;
-using UnityEngine;
+using System;
 using Core.UI;
 using Utils;
 
@@ -29,15 +28,27 @@ namespace InGame
 
         #endregion
 
+        /// <summary>게임 시작 전 조작 안내. 탭하면 닫히고 onTapped 가 불린다 — InGameManager 가 OnGameStarted 를 넘긴다</summary>
+        public void ShowTutorial(Action onTapped)
+        {
+            Log.Info("[InGameUIManager::ShowTutorial]");
+
+            TutorialUIData data = new TutorialUIData();
+            data.OnTapped = onTapped;
+            OpenUI<TutorialUI>(data);
+        }
+
         public void OnGameStarted()
         {
             Log.Info("[InGameUIManager::OnGameStarted]");
 
-            // 1. InGameHUD 오픈
-            OpenUI<InGameHUD>(new BaseUIData());
+            // 1. 튜토리얼이 아직 열려 있으면 닫기 (탭이 아닌 다른 경로로 시작된 경우)
+            var tutorial = GetActiveUI<TutorialUI>();
+            if (tutorial != null)
+                tutorial.CloseUI();
 
-            // 2. GuideUI 오픈
-            OpenUI<GuideUI>(new BaseUIData());
+            // 2. InGameHUD 오픈
+            OpenUI<InGameHUD>(new BaseUIData());
         }
 
         public void OnGameEnded(bool isCleared)

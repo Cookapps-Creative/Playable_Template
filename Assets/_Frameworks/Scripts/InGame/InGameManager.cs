@@ -30,6 +30,9 @@ namespace InGame
         private void Start()
         {
             LoadStats();
+
+            // 첫 입력을 기다리는 조작 안내. 탭하면 OnGameStarted 가 불린다
+            Singletons.Get<InGameUIManager>().ShowTutorial(OnGameStarted);
         }
 
         private void Update()
@@ -65,7 +68,7 @@ namespace InGame
         #region Game Flow
 
         /// <summary>
-        /// 게임 시작. 첫 유저 인터랙션에서 호출한다.
+        /// 게임 시작. 기본은 TutorialUI 의 첫 탭이 호출한다 — 게임 고유 시작 조작(월드 탭 등)이 있으면 거기서 호출해도 된다.
         /// </summary>
         public void OnGameStarted()
         {
