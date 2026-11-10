@@ -66,8 +66,11 @@ namespace Core
         private const int INIT_SFX_POOL_SIZE = 5;
         private const float SFX_MIN_INTERVAL = 0.05f;                                                   // 같은 효과음이 해당 시간 안에 다시 불리면 무시
         private Queue<AudioSource> _sfxAudioSourcePool = new Queue<AudioSource>();
-        private HashSet<AudioSource> _activeSFXAudioSources = new HashSet<AudioSource>();
+        private List<AudioSource> _activeSFXAudioSources = new List<AudioSource>();
+        private List<float> _activeSFXEndTimes = new List<float>();     // _activeSFXAudioSources 와 같은 순서. 실제 시간 기준 종료 시각
         private Dictionary<SFXType, float> _lastSFXTimes = new Dictionary<SFXType, float>();
+        private bool _isSFXPaused;
+        private float _sfxPausedAt;
 
         private float _bgmVolume = 1.0f;
         private bool _isBGMMuted = false;
@@ -92,6 +95,11 @@ namespace Core
 
             Log.Info("[AudioManager::Awake]");
             EnsureReady();
+        }
+
+        private void Update()
+        {
+            ReturnFinishedSFX();
         }
 
         private void Start()
@@ -318,7 +326,9 @@ namespace Core
             if (delay > 0f) audioSource.PlayDelayed(delay);
             else audioSource.Play();
 
-            CoroutineUtils.CallWaitForSecondsRealtime(audioClip.length + delay, () => ReturnToPool(audioSource));
+            // 종료 시각을 기록해 두고 Update 에서 돌려보낸다 — 호출마다 코루틴·클로저 할당이 없다
+            _activeSFXAudioSources.Add(audioSource);
+            _activeSFXEndTimes.Add(now + audioClip.length + delay);
         }
 
         /// <summary>
@@ -345,23 +355,30 @@ namespace Core
                 : _sfxAudioSourcePool.Dequeue();
 
             audioSource.gameObject.SetActive(true);
-            _activeSFXAudioSources.Add(audioSource);
             return audioSource;
         }
 
-        /// <summary>
-        /// 효과음 재생이 끝나면 풀에 반환
-        /// </summary>
-        private void ReturnToPool(AudioSource audioSource)
+        // 종료 시각이 지났고 실제로도 멈춘 소스를 풀로 되돌린다 (일시정지 중에는 세지 않는다)
+        private void ReturnFinishedSFX()
         {
-            // StopSFX에 의해 이미 반환된 경우 중복 반환 방지
-            if (!_activeSFXAudioSources.Contains(audioSource))
-                return;
+            if (_isSFXPaused || _activeSFXAudioSources.Count == 0) return;
 
+            float now = Time.realtimeSinceStartup;
+            for (int i = _activeSFXAudioSources.Count - 1; i >= 0; i--)
+            {
+                if (now < _activeSFXEndTimes[i] || _activeSFXAudioSources[i].isPlaying) continue;
+                ReturnToPoolAt(i);
+            }
+        }
+
+        private void ReturnToPoolAt(int index)
+        {
+            AudioSource audioSource = _activeSFXAudioSources[index];
             audioSource.Stop();
             audioSource.gameObject.SetActive(false);
 
-            _activeSFXAudioSources.Remove(audioSource);
+            _activeSFXAudioSources.RemoveAt(index);
+            _activeSFXEndTimes.RemoveAt(index);
             _sfxAudioSourcePool.Enqueue(audioSource);
         }
 
@@ -370,24 +387,25 @@ namespace Core
         /// </summary>
         public void StopSFX()
         {
-            foreach (var audioSource in _activeSFXAudioSources)
+            for (int i = _activeSFXAudioSources.Count - 1; i >= 0; i--)
             {
-                audioSource.Stop();
-                audioSource.gameObject.SetActive(false);
-                _sfxAudioSourcePool.Enqueue(audioSource);
+                ReturnToPoolAt(i);
             }
-            _activeSFXAudioSources.Clear();
         }
 
         /// <summary>
-        /// 재생 중인 모든 효과음을 일시 중지
+        /// 재생 중인 모든 효과음을 일시 중지. 재개할 때까지 종료 시각도 함께 멈춘다
         /// </summary>
         public void PauseSFX()
         {
-            foreach (var audioSource in _activeSFXAudioSources)
+            if (_isSFXPaused) return;
+            _isSFXPaused = true;
+            _sfxPausedAt = Time.realtimeSinceStartup;
+
+            for (int i = 0; i < _activeSFXAudioSources.Count; i++)
             {
-                if (audioSource.isPlaying)
-                    audioSource.Pause();
+                if (_activeSFXAudioSources[i].isPlaying)
+                    _activeSFXAudioSources[i].Pause();
             }
         }
 
@@ -396,8 +414,20 @@ namespace Core
         /// </summary>
         public void ResumeSFX()
         {
-            foreach (var audioSource in _activeSFXAudioSources)
-                audioSource.UnPause();
+            if (_isSFXPaused)
+            {
+                float pausedSeconds = Time.realtimeSinceStartup - _sfxPausedAt;
+                for (int i = 0; i < _activeSFXEndTimes.Count; i++)
+                {
+                    _activeSFXEndTimes[i] += pausedSeconds;
+                }
+                _isSFXPaused = false;
+            }
+
+            for (int i = 0; i < _activeSFXAudioSources.Count; i++)
+            {
+                _activeSFXAudioSources[i].UnPause();
+            }
         }
 
         /// <summary>
@@ -408,8 +438,10 @@ namespace Core
             if (_isSFXMuted == isMute) return;
 
             _isSFXMuted = isMute;
-            foreach (var audioSource in _activeSFXAudioSources)
-                audioSource.mute = isMute;
+            for (int i = 0; i < _activeSFXAudioSources.Count; i++)
+            {
+                _activeSFXAudioSources[i].mute = isMute;
+            }
 
             // AudioManager가 직접 관리하지 않고 SFX 믹서 그룹으로 라우팅된 외부 AudioSource까지
             // 음소거되도록 믹서 볼륨도 함께 갱신 (ApplySFXMixerVolume가 _isSFXMuted를 반영함)
