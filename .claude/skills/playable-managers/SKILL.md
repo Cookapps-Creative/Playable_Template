@@ -62,9 +62,9 @@ namespace InGame                               // 폴더 = 네임스페이스
 
 | 매니저 | 구분 | 이유 |
 |--------|------|------|
-| `ResourceManager`, `LocalizationManager`, `PlayworksManager`, `TweenManager`, `GamePause` | 자동 생성 가능 | 인스펙터 설정 없음. 단 `PlayworksManager` 는 Luna OnPause/OnResume 구독자라 **씬에 미리 배치**한다(첫 접근 전 이벤트 유실 방지) |
+| `ResourceManager`, `LocalizationManager`, `PlayworksManager`, `TweenManager`, `GamePause`, `DamageTextManager` | 자동 생성 가능 | 인스펙터 설정 없음. 단 `PlayworksManager` 는 Luna OnPause/OnResume 구독자라 **씬에 미리 배치**한다(첫 접근 전 이벤트 유실 방지) |
 | `AudioManager`, `ConfigManager` | `[PlacedInScene]` | 인스펙터 설정(클립·설정 에셋 목록) |
-| `ObjectPoolManager`, `InGameManager`, `PlayerManager`, `EnemyManager`, `DamageTextManager` | `[PlacedInScene]` | 씬 전용 |
+| `ObjectPoolManager`, `InGameManager`, `PlayerManager`, `EnemyManager` | `[PlacedInScene]` | 씬 전용 |
 | `BaseUIManager<T>`·`BaseCameraManager<T>` 계열 | `[PlacedInScene]` (상속) | 캔버스·카메라 참조 |
 
 - `[PlacedInScene]` 매니저가 아직 등록 전이면(Luna 는 Awake 순서가 에디터와 다르다) `Get` 이 씬에서 찾아(`FindObjectOfType`) 반환한다 —
