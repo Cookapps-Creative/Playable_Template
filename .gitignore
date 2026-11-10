@@ -89,3 +89,8 @@ FR2_Cache.asset*
 
 # Unity Package
 *.unitypackage*
+# Playworks 빌드 산출물 · 성능 측정 결과
+/LunaTemp/
+perf_out/
+/.claude/skills/playworks-perf/scripts/out/
+__pycache__/

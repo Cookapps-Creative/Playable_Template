@@ -57,6 +57,7 @@
 | [`playworks-config`](playworks-config/SKILL.md) | `[LunaPlaygroundField]` 규칙, `ConfigAsset`+`ConfigManager` 카테고리, 종류별 에셋 클래스, 어디에 둘지 |
 | [`playworks-analytics`](playworks-analytics/SKILL.md) | `PlayableAnalytics.Track`, 투입 경로별 채널, HTML 후처리 |
 | [`playworks-asset-conversion`](playworks-asset-conversion/SKILL.md) | 빌드 없이 텍스처 변환 결과(포맷·용량·화질) 재현·검증 |
+| [`playworks-perf`](playworks-perf/SKILL.md) | 빌드 성능 측정 스크립트 — 구간별 프레임 시간·드로우·텍스처·콘솔·CPU 프로파일·용량, 실기기(CDP) 측정, 기준치 |
 
 ## 에디터 연동
 
@@ -80,4 +81,5 @@
 | 대시보드 변수·Config 카테고리 추가, 설정 에셋 구조 변경 | `playworks-config` |
 | `Luna.Unity.*` 호출 지점 추가·변경 | `playworks-lifecycle` |
 | 빌드 제약·`luna.json`·입력 모듈 변경 | `playworks-build` |
+| UI 프리팹·씬 오브젝트 이름 변경(시나리오 `wait_for`), 성능 기준치 변경 | `playworks-perf` (`scripts/scenarios/`, `references/metrics-and-thresholds.md`) |
 | 공식 스킬 업데이트 | `official-skills-compatibility.md` 재검토 |

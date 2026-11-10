@@ -12,9 +12,9 @@ description: Use when building or deploying the playable ad with Playworks (Luna
 
 - 다루는 것: 빌드 제약 표, 빌드 실행, EventSystem 입력, `luna.json` 에셋 압축, 브라우저 검증 체크리스트.
 - 다루지 않는 것: 광고 생명주기·CTA·`#if UNITY_LUNA` → `playworks-lifecycle`. 대시보드 변수 → `playworks-config`.
-  분석 이벤트 → `playworks-analytics`. 텍스처 변환 결과 재현 → `playworks-asset-conversion`.
+  분석 이벤트 → `playworks-analytics`. 텍스처 변환 결과 재현 → `playworks-asset-conversion`. 빌드 성능 측정 → `playworks-perf`.
 
-**핵심 파일** — 루트 `luna.json` · `Scripts/Editor/BuildManager.cs` · 씬 `EventSystem`(`StandaloneInputModule`)
+**핵심 파일** — 루트 `luna.json` · `Scripts/Editor/PlayworksBuildValidator.cs` · 씬 `EventSystem`(`StandaloneInputModule`)
 
 ## Critical Rules
 
@@ -83,6 +83,7 @@ Playworks 빌드는 인스펙터 **Import Settings 를 전부 무시**하고 루
 - **TikTok**: `playable_languages`(en/ja/ko/zh-Hant)와 orientation 지정 필수. Tencent 도 orientation 필수.
 - **PHC(Playable Health Check)**: Red 는 빌드 실패·리젝 위험, Amber 는 확인. TMP 버전 경고가 흔하다.
 - **기기 확인**: 빌드 URL 에 `/?fps` 로 FPS 오버레이, Performance Indicator(RAM 256MB 이하·추정 FPS 30 이상이 Good), 원격 디버깅은 console.re 토큰.
+  구간별 fps·드로우·텍스처·콘솔 수치는 `playworks-perf` 스크립트로 Develop 빌드(`LunaTemp/stage4/develop`)나 실기기에서 잰다.
 - **에디터 사전 점검**: 메뉴 **PlayableAds > Tools > Validate Luna Build** — 패키지(Timeline/InputSystem)·Active Input Handling·EventSystem 모듈·씬 매니저·금지 API·파티클 수·마스크·`luna.json` export 를 한 번에 본다.
 
 ## Common Pitfalls
@@ -99,4 +100,4 @@ Playworks 빌드는 인스펙터 **Import Settings 를 전부 무시**하고 루
 ## References
 
 - [references/luna-json.md](references/luna-json.md) — 텍스처·오디오·메쉬·애니메이션·폰트 필드와 튜닝 가이드
-- `playworks-lifecycle` · `playworks-config` · `playworks-analytics` · `playworks-asset-conversion`
+- `playworks-lifecycle` · `playworks-config` · `playworks-analytics` · `playworks-asset-conversion` · `playworks-perf`

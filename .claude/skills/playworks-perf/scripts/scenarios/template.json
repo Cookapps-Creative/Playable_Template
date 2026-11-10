@@ -1,0 +1,13 @@
+{
+  "_comment": "템플릿 기본 흐름: 튜토리얼 → 첫 탭 → HUD → (무조작 힌트) → 엔드카드. 게임에 맞게 복사해서 탭·드래그를 바꾼다. 좌표 0~1 은 뷰포트 비율.",
+  "steps": [
+    { "measure": "tutorial", "secs": 4 },
+    { "tap": [0.5, 0.5] },
+    { "wait": 1 },
+    { "profile": "start" },
+    { "measure": "hud_idle", "secs": 6 },
+    { "profile": "stop", "name": "hud" },
+    { "wait_for": "EndCardUI(Clone)", "timeout": 20, "optional": true },
+    { "measure": "endcard", "secs": 5 }
+  ]
+}
