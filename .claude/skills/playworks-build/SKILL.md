@@ -29,7 +29,7 @@ description: Use when building or deploying the playable ad with Playworks (Luna
 
 | 영역 | 제약 |
 |------|------|
-| 언어 | **C# 7.3**(Compiler V1 + Syntax Transformer). 추가 허용: `??=`, readonly 멤버, static 로컬 함수, using 선언, target-typed `new`, 람다 discard. 불가: `record`, C# 8+ 패턴 매칭 확장, `^`/`..`, async 스트림, 기본 인터페이스 메서드. 못 바꾸는 구문은 LP2008 로 드러난다. Compiler V2(`enableLunaCompilerV2`)는 C# 9 까지 받지만 기본 off — 켜지 않는다 |
+| 언어 | **C# 7.3**(Compiler V1 + Syntax Transformer). 추가 허용: `??=`, readonly 멤버, static 로컬 함수, using 선언, target-typed `new`, 람다 discard. 불가: `record`, C# 8+ 패턴 매칭 확장, `^`/`..`, async 스트림, 기본 인터페이스 메서드. 못 바꾸는 구문은 LP2008 로 드러난다. Compiler V2(`enableLunaCompilerV2`)는 C# 9 까지 받지만 기본 off — 켜지 않는다 (V1 의 전처리 단계라 출력 JS 가 같아 성능·용량 이점이 없고, 얻는 건 패턴 매칭 확장 문법뿐) |
 | 크기 | 텍스처 압축, 불필요 에셋 금지, 오디오는 짧고 모노 |
 | 네트워크 | 런타임 외부 요청(CDN/API) 금지. 모든 에셋은 빌드 시점 포함 |
 | 로드 | `ResourceManager.Load<T>()`(동기)만. 씬은 동기 `SceneManager.LoadScene` |

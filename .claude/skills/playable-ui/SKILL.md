@@ -103,6 +103,8 @@ public override void SetInfo(BaseUIData uiData)
 파티클 한두 개짜리 반복 연출(빛 번짐·원 맥박)은 `UIParticle` 보다 `UIPulse` 가 싸다 — 시뮬레이션·메시 재생성 없이 크기·알파만 바꾼다.
 
 - **UGUI 스텐실 `Mask` 클리핑이 Luna 빌드에서 제대로 렌더되지 않는다** → 영역을 벗어나지 않는 쿼드/`uvRect`.
+  (Luna 문서는 Stencil 지원·`RectMask2D` 불완전이라고 하지만, 실제 빌드에서 마스크가 새던 경험으로 정한 규칙 — `UIShineSweep` 주석 참고. 꼭 필요하면 빌드로 확인 후 쓴다)
+- **캔버스를 동적/정적으로 나눠도 Luna 에서는 이득이 없다.** Unity 와 달리 캔버스가 자식 메시를 합치지 않고 Graphic 마다 자기 메시를 따로 들며 더러워진 것만 리빌드한다. 드로우 수 = Graphic 수. 줄이려면 Graphic 개수를 줄이고, 숨길 UI 는 `Canvas.enabled = false`, 자주 바뀌는 요소에 `LayoutGroup`/`ContentSizeFitter` 를 붙이지 않는다.
 - **커스텀 UI 셰이더가 Luna 빌드에서 그려지지 않는다**(에디터는 정상) → 기본 UI 셰이더 + CPU 로 구운 텍스처.
 - `Image` 의 **Tiled** 모드는 Luna 가 반복하지 않고 늘려 그린다 → `UITiledRawImage`(RawImage `uvRect` 로 반복).
 - Coffee `UIParticle` 패키지는 Luna 빌드 미지원. UI 위 파티클은 자체 `Core/UI/UIParticle`(ParticleSystem 을 Graphic 으로 그림,
