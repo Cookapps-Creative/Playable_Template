@@ -62,7 +62,6 @@ namespace InGame
             // 2. 클리어 성공 / 실패 여부에 따라 EndCardUI 오픈
             EndCardUIData endCardUIData = new EndCardUIData();
             endCardUIData.IsCleared = isCleared;
-            endCardUIData.OnRetry = onRetry;
             OpenUI<EndCardUI>(endCardUIData);
         }
     }
