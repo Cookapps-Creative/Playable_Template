@@ -1,6 +1,6 @@
 ---
 name: ui-system
-description: Use when creating or editing UI code, UI prefabs, or canvases in this playable-ad project — every screen inherits InGameUI and is opened/closed only through InGameUIManager (BaseUIManager<T>), prefabs live in Resources/UI/, the URP camera stack (MainCam → InGameUICam) is pre-built in InGameScene, plus SafeArea, TweenButton, fades, the code-driven UI effect components, and Luna rendering limits. Takes precedence over the generic unity:ui / unity:ui-ugui skills here. Korean triggers — UI, 팝업, 화면, 캔버스, 카메라 스택, OpenUI, CloseUI, 버튼, 이펙트, 엔드카드.
+description: Use when creating or editing UI code, UI prefabs, or canvases in this playable-ad project — every screen inherits InGameUI and is opened/closed only through InGameUIManager (BaseUIManager<T>), prefabs live in Resources/UI/, the URP camera stack (MainCam → InGameUICam) is pre-built in InGameScene, plus SafeArea, TweenButton, fades, the code-driven UI effect components, and Luna rendering limits. Takes precedence over the generic unity:create-ui skill here. Korean triggers — UI, 팝업, 화면, 캔버스, 카메라 스택, OpenUI, CloseUI, 버튼, 이펙트, 엔드카드.
 ---
 
 # Playable UI
@@ -12,7 +12,7 @@ description: Use when creating or editing UI code, UI prefabs, or canvases in th
 
 - 다루는 것: UI 클래스·열기/닫기, UI 매니저, 캔버스·카메라 스택, 보조 컴포넌트, UI 이펙트, Luna 렌더링 제약.
 - 다루지 않는 것: UI 연출(등장/퇴장 트윈) → `tweening`. 문구·이미지 다국어 → `localization`.
-  일반 uGUI 지식은 공식 `unity:ui-ugui` 를 참고하되 이 스킬이 우선한다.
+  일반 uGUI 지식은 공식 `unity:create-ui` 를 참고하되 이 스킬이 우선한다.
 
 **핵심 파일** (네임스페이스 `Core.UI`)
 - `Core/UI/BaseUI.cs`(`BaseUI`/`BaseUIData`) · `BaseUIManager.cs`

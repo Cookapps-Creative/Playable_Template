@@ -1,6 +1,6 @@
 ---
 name: localization
-description: Use when localizing text or images, adding a string or sprite key, adding a language, or wiring TMP fonts in this playable-ad project — the custom LocalString/LocalSprite tables under Resources/Localization, LocalizedTextTMP and LocalizedUIImage components, LocalizationManager language resolution (ko/en/jp/tw) from the Playworks dashboard or device, and single-TMP-font-with-fallback subsetting. Use this instead of the official unity:localization skill, which relies on the Unity Localization package and Addressables that this project forbids. Korean triggers — 로컬라이징, 다국어, 번역, 언어 추가, 문구 키, 스프라이트 테이블, 폰트, 폴백, 서브셋.
+description: Use when localizing text or images, adding a string or sprite key, adding a language, or wiring TMP fonts in this playable-ad project — the custom LocalString/LocalSprite tables under Resources/Localization, LocalizedTextTMP and LocalizedUIImage components, LocalizationManager language resolution (ko/en/jp/tw) from the Playworks dashboard or device, and single-TMP-font-with-fallback subsetting. Use this instead of the official unity:localize-unity-project skill, which relies on the Unity Localization package and Addressables that this project forbids. Korean triggers — 로컬라이징, 다국어, 번역, 언어 추가, 문구 키, 스프라이트 테이블, 폰트, 폴백, 서브셋.
 ---
 
 # Playable Localization
@@ -11,7 +11,7 @@ UI 문구는 **`LocalString` 테이블에 Key 로 등록**하고 `LocalizedTextT
 ## Scope
 
 - 다루는 것: 언어 결정, 문자열·스프라이트 테이블, 적용 컴포넌트, 언어 추가, 폰트 서브셋.
-- 다루지 않는 것: 공식 `unity:localization` 스킬(Unity Localization 패키지 + Addressables) — **사용하지 않는다.**
+- 다루지 않는 것: 공식 `unity:localize-unity-project` 스킬(Unity Localization 패키지 + Addressables) — **사용하지 않는다.**
 
 **핵심 파일** (`Core/Localization/`, 네임스페이스 `Core.Localization`)
 `LocalizationManager` · `LocalString` · `LocalSprite` · `LocalizedTextTMP` · `LocalizedUIImage`

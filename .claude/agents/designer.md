@@ -14,7 +14,7 @@ skills:
   - playable:localization
   - playable:asset-audit
   - playable:smoke-check
-  - unity:ui-ugui
+  - unity:create-ui
 memory: project
 color: pink
 ---

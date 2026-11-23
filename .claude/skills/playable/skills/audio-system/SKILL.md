@@ -1,6 +1,6 @@
 ---
 name: audio-system
-description: Use when playing sound or loading assets in this playable-ad project — all audio goes through AudioManager (BGMType/SFXType enums, pooled SFX sources, the fixed MainMixer with BGM/SFX groups, dashboard-driven volumes) and all asset loads go through the synchronous ResourceManager.Load<T>() from Resources/. Takes precedence over the generic unity:audio-setup-mixers / unity:optimize-audio skills here. Korean triggers — 사운드, 오디오, 효과음, 배경음, BGM, SFX, 볼륨, 음소거, 리소스 로드, ResourceManager.
+description: Use when playing sound or loading assets in this playable-ad project — all audio goes through AudioManager (BGMType/SFXType enums, pooled SFX sources, the fixed MainMixer with BGM/SFX groups, dashboard-driven volumes) and all asset loads go through the synchronous ResourceManager.Load<T>() from Resources/. Takes precedence over the generic unity:route-audio-to-mixer-groups / unity:optimize-audio skills here. Korean triggers — 사운드, 오디오, 효과음, 배경음, BGM, SFX, 볼륨, 음소거, 리소스 로드, ResourceManager.
 ---
 
 # Playable Audio · Resources
@@ -10,7 +10,7 @@ description: Use when playing sound or loading assets in this playable-ad projec
 ## Scope
 
 - 다루는 것: `AudioManager` 재생·믹서·볼륨, 새 사운드 추가, `ResourceManager` 로드·캐시.
-- 다루지 않는 것: 오디오 압축·용량 → `playworks-build`(`luna.json`). 공식 `unity:audio-setup-mixers`/`unity:optimize-audio` 의
+- 다루지 않는 것: 오디오 압축·용량 → `playworks-build`(`luna.json`). 공식 `unity:route-audio-to-mixer-groups`/`unity:optimize-audio` 의
   Import Settings 권고는 Playworks 빌드에 반영되지 않는다.
 
 **핵심 파일** (네임스페이스 `Core`) — `Core/AudioManager.cs`(`[PlacedInScene]`) · `Core/ResourceManager.cs` ·
