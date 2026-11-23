@@ -98,7 +98,7 @@ unity command eval 'Utils.PlayworksBuildValidator.Run();' --project-path "<프�
 
 ## Common Pitfalls
 
-- 에디터가 둘 이상 열려 있으면 MCP 가 다른 프로젝트로 붙을 수 있다 (`lessons` 2026-11-23). `projectPath` 를 확인하지 않고 `eval`·`recompile` 을 보내지 않는다.
+- 에디터가 둘 이상 열려 있으면 MCP 가 다른 프로젝트로 붙을 수 있다. `projectPath` 를 확인하지 않고 `eval`·`recompile` 을 보내지 않는다.
 - 플레이 모드 진입 직후에는 도메인 리로드로 연결이 한 번 끊길 수 있다. `editor_status` 가 `playing` 인지 확인한 뒤 다음 명령을 보낸다.
 - PASS WITH WARNINGS 는 인계를 막지 않는다. `quick` 은 특정 실패를 고친 뒤 재확인용이다.
 
