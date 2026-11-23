@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Core;
 using Playworks;
 using Utils;
@@ -9,33 +8,17 @@ namespace InGame
     [PlacedInScene]
     public class InGameManager : SingletonBehaviour<InGameManager>
     {
-        // 재도전 횟수는 씬 재로드를 넘어 살아야 하므로 정적 (광고는 세션이 하나)
-        private static int _retryCount;
-
         private bool _isGameStarted;
         private bool _isGameEnded;
 
         // 대시보드 설정 캐시 (LoadStats)
         private float _timeScale = 1f;
         private float _idleEndSeconds;
-        private int _maxRetryCount;
-
-        /// <summary>재도전 가능 여부 — 대시보드 MaxRetryCount 안에서만</summary>
-        public bool CanRetry => _retryCount < _maxRetryCount;
 
         // 무조작 종료 기준점 — 게임 시작 이후의 유휴만 센다 (InputIdleTracker.Now 기준)
         private float _gameStartedAt;
 
         #region LifeCycle
-
-#if UNITY_EDITOR
-        // 도메인 리로드를 끈 상태(Enter Play Mode Options)에서도 플레이마다 초기화
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetForPlayMode()
-        {
-            _retryCount = 0;
-        }
-#endif
 
         protected override void OnSingletonAwake()
         {
@@ -78,7 +61,6 @@ namespace InGame
 
             _timeScale = config.TimeScale;
             _idleEndSeconds = config.IdleEndSeconds;
-            _maxRetryCount = config.MaxRetryCount;
         }
 
         #endregion
@@ -112,31 +94,10 @@ namespace InGame
 
             Singletons.Get<GamePause>().SetBaseTimeScale(0f);
 
-            Singletons.Get<InGameUIManager>().OnGameEnded(isCleared, CanRetry ? (System.Action)Retry : null);
+            Singletons.Get<InGameUIManager>().OnGameEnded(isCleared);
             Singletons.Get<PlayworksManager>().OnEndCardShown();
             Singletons.Get<PlayworksManager>().OnGameEnded(isCleared);
             Singletons.Get<AudioManager>().StopAll();
-        }
-
-        /// <summary>
-        /// 재도전 — 씬을 다시 로드한다. 영구 매니저는 살아남고 씬 사본은 SingletonBehaviour 가 제거한다.
-        /// 엔드카드 재도전 버튼이 EndCardUIData.OnRetry 로 부른다.
-        /// </summary>
-        public void Retry()
-        {
-            if (!CanRetry) return;
-            _retryCount++;
-
-            Log.Info($"[InGameManager::Retry] {_retryCount}/{_maxRetryCount}");
-
-            Singletons.Get<PlayworksManager>().OnRetry();
-
-            // 종료 상태(배속 0)·메뉴 정지를 풀어야 새 씬이 멈춘 채 시작하지 않는다
-            var pause = Singletons.Get<GamePause>();
-            pause.Resume(PauseReason.Menu);
-            pause.SetBaseTimeScale(1f);
-
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         #endregion

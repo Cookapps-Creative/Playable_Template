@@ -51,10 +51,10 @@ namespace InGame
             OpenUI<InGameHUD>(new BaseUIData());
         }
 
-        /// <summary>게임 종료 UI. onRetry 가 null 이면 엔드카드에 재도전 버튼이 나오지 않는다.</summary>
-        public void OnGameEnded(bool isCleared, Action onRetry)
+        /// <summary>게임 종료 UI. 열린 UI 를 모두 닫고 엔드카드를 연다.</summary>
+        public void OnGameEnded(bool isCleared)
         {
-            Log.Info($"[InGameUIManager::OnGameEnded] isCleared: {isCleared}, canRetry: {onRetry != null}");
+            Log.Info($"[InGameUIManager::OnGameEnded] isCleared: {isCleared}");
 
             // 1. 열려있는 모든 UI 닫기
             CloseAllUI();
