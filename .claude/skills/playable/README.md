@@ -53,7 +53,7 @@ playable/
 | 스킬 | 요약 |
 |------|------|
 | [`singleton`](skills/singleton/SKILL.md) | `SingletonBehaviour<T>` + `Singletons.Get<T>()` 자동 생성, `[PlacedInScene]`, `BaseCameraManager<T>`, `Disposables` |
-| [`scene-structure`](skills/scene-structure/SKILL.md) | 단일 씬(`InGameScene`) 구성, 게임 시작/종료, `GamePause`, Retry, InGame 스캐폴드 |
+| [`scene-structure`](skills/scene-structure/SKILL.md) | 단일 씬(`InGameScene`) 구성, 게임 시작/종료, `GamePause`, InGame 스캐폴드 |
 | [`reactive`](skills/reactive/SKILL.md) | `ReactiveValue<T>`/`ReactiveList<T>`, 구독 수명, 풀링 구독 함정 |
 | [`ui-system`](skills/ui-system/SKILL.md) | `BaseUI` + `BaseUIManager<T>`, 카메라 스택, UI 이펙트, Luna 렌더링 제약 |
 | [`object-pool`](skills/object-pool/SKILL.md) | `ObjectPoolManager` + `PooledObject`, `Pool Entries` |
@@ -84,6 +84,7 @@ playable/
 | UI 공통 컴포넌트·이펙트 추가 | `ui-system` (`references/ui-effects.md`) |
 | 언어·테이블 구조 변경 | `localization` |
 | 프레임워크 공개 API 시그니처 변경 | 해당 영역 스킬 |
+| 공개 멤버·Config 필드 제거·개명 | 이름으로 스킬 폴더를 검색해 걸린 스킬 전부 (`git grep -n -i "<이름>" -- .claude/skills/playable`) |
 | 금지 API·필수 구현 변경 | `build-constraints`, `code-style`(금지 패턴 표) |
 | 검증기(`PlayworksBuildValidator`) 규칙 추가·변경 | `playworks-build`(업로드 전 체크리스트), `smoke-check` |
 | 분석 이벤트 추가 | `playworks-analytics` |

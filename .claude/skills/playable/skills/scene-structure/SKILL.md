@@ -1,6 +1,6 @@
 ---
 name: scene-structure
-description: Use when editing the single InGameScene, wiring scene managers, implementing or extending the ad's game start/end flow, pausing, time scale, restarts, or scaffolding gameplay entities in this playable-ad project — the single-scene structure (InGameScene with every manager pre-placed), the InGameManager/InGameUIManager/InGameCameraManager trio, InGameManager.OnGameStarted/OnGameEnded, GamePause, restart via SceneManager.LoadScene, and the Character/Player/Companion/Enemy scaffold with CharacterStats assets (per-kind classes for the Playworks dashboard). Korean triggers — 씬, 씬 구성, 재시작, 일시정지, 배속, timeScale, 게임 흐름, 게임 시작, 게임 종료, InGameManager, 캐릭터, 적, 스탯, CharacterStats.
+description: Use when editing the single InGameScene, wiring scene managers, implementing or extending the ad's game start/end flow, pausing, time scale, or scaffolding gameplay entities in this playable-ad project — the single-scene structure (InGameScene with every manager pre-placed), the InGameManager/InGameUIManager/InGameCameraManager trio, InGameManager.OnGameStarted/OnGameEnded, GamePause, and the Character/Player/Companion/Enemy scaffold with CharacterStats assets (per-kind classes for the Playworks dashboard). Korean triggers — 씬, 씬 구성, 일시정지, 배속, timeScale, 게임 흐름, 게임 시작, 게임 종료, InGameManager, 캐릭터, 적, 스탯, CharacterStats.
 ---
 
 # Playable Scenes · Game Flow
@@ -10,7 +10,7 @@ description: Use when editing the single InGameScene, wiring scene managers, imp
 
 ## Scope
 
-- 다루는 것: 씬 구성, 게임 흐름, 일시정지·배속, Retry, InGame 스캐폴드.
+- 다루는 것: 씬 구성, 게임 흐름, 일시정지·배속, InGame 스캐폴드.
 - 다루지 않는 것: 매니저 베이스·자동 생성 → `singleton`. UI 열기/닫기 → `ui-system`. 분석 이벤트 → `playworks-analytics`.
 
 **핵심 위치**
@@ -22,7 +22,7 @@ description: Use when editing the single InGameScene, wiring scene managers, imp
 - 새 씬을 만들지 않는다. **`InGameScene` 을 복제·수정**해서 쓴다 (레이어·카메라 스택·캔버스·SafeArea·ClosedUI 가 이미 들어 있다).
 - 게임 시작/종료는 **반드시 `InGameManager` 경유**. `PlayworksManager`·UIManager 를 게임 코드에서 직접 부르지 않는다.
 - **`Time.timeScale` 은 `GamePause` 만 바꾼다** — `SetBaseTimeScale` / `Pause` / `Resume`.
-- 씬 로드는 동기 `SceneManager.LoadScene` 만 (`LoadSceneAsync` 금지). 재시작 외의 씬 전환은 없다.
+- 씬 로드는 동기 `SceneManager.LoadScene` 만 (`LoadSceneAsync` 금지). 템플릿에는 씬 전환·재시작이 없다.
 - `GameStart`/`Cleared`/`Failed` 분석 이벤트는 이미 자동 발화된다 — **중복 호출 금지**.
 
 ## 씬 구성
@@ -62,8 +62,9 @@ Singletons.Get<InGameManager>().OnGameStarted();          // 첫 유저 인터�
 
 Singletons.Get<InGameManager>().OnGameEnded(isCleared);   // 클리어 성공/실패
 //   → GamePause.SetBaseTimeScale(0)
-//   → PlayworksManager.OnGameEnded(isCleared)  (Luna GameEnded + 분석 Cleared/Failed)
 //   → InGameUIManager.OnGameEnded(isCleared)   (전체 UI 닫고 EndCardUI)
+//   → PlayworksManager.OnEndCardShown()        (분석 EndCardShown)
+//   → PlayworksManager.OnGameEnded(isCleared)  (분석 Cleared/Failed → Luna GameEnded)
 //   → AudioManager.StopAll()
 ```
 
@@ -88,20 +89,6 @@ pause.PausedChanged += isPaused => { };
 - 사유는 플래그라 겹칠 수 있고, 모든 사유가 풀려야 재개된다.
 - 에디터 테스트: GamePause 컴포넌트 컨텍스트 메뉴 **Test/Luna OnPause · OnResume**.
 
-## Retry — 씬 재로드
-
-```csharp
-// InGameManager.OnGameEnded → InGameUIManager.OnGameEnded(isCleared, CanRetry ? Retry : null)
-//   → EndCardUI 는 EndCardUIData.OnRetry 가 있을 때만 재도전 버튼을 보이고, 탭하면 콜백만 부른다 (매니저를 모른다)
-Singletons.Get<InGameManager>().Retry();   // 횟수 가드 → PlayworksManager.OnRetry()(분석 Retry) → GamePause 해제 → LoadScene(현재 씬)
-```
-
-- 허용 횟수는 `GameplayConfig.MaxRetryCount`(대시보드, 0=없음). 횟수는 씬 재로드를 넘어 세어야 하므로 `InGameManager` 의 정적 카운터다(에디터 재진입 시 초기화).
-- 재로드 전에 메뉴 정지와 배속 0(게임 종료 상태)을 푼다 — `Retry()` 가 한다. 직접 `LoadScene` 하지 않는다.
-- 영구 매니저(`PersistAcrossScenes`)는 살아남고, 새 씬에 들어 있는 사본은 `SingletonBehaviour.Awake` 가 제거한다(Info 로그 — 정상).
-  BGM 이 처음부터 다시 재생되는 것도 정상 동작이다.
-- 페이드 연출이 필요하면 `InGameUIManager` 에 넣는다 (전역 UI 매니저는 없다).
-
 ## InGame 스캐폴드
 
 `Scripts/InGame/` 은 광고 성격에 맞게 채우거나 폐기할 **거의 빈 템플릿**이다. 파일 구성, `Character` 베이스, 스탯(`CharacterStats` 계층, 프리팹 직접 참조),
@@ -111,6 +98,8 @@ Singletons.Get<InGameManager>().Retry();   // 횟수 가드 → PlayworksManager
 
 - 씬을 새로 만들면 카메라 스택·캔버스·EventSystem 입력 모듈 설정이 빠진다 — 항상 `InGameScene` 에서 시작한다.
 - 영구 매니저가 이미 있는 상태에서 같은 매니저를 가진 씬이 로드되면 씬 쪽 사본이 제거된다(Info 로그 — 정상).
+- 템플릿에는 재시작이 없다. 재시작을 넣는 게임은 씬을 다시 로드하기 전에 메뉴 정지와 배속 0(게임 종료 상태)을 풀어야 새 씬이 멈춘 채 시작하지 않는다.
+  분석 `Retry` 이벤트도 그 코드에서 직접 보낸다 (→ `playworks-analytics`).
 
 ## Verify
 

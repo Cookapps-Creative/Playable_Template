@@ -104,7 +104,7 @@ Playworks(Luna SDK)로 빌드하는 모바일 게임 **플레이어블 광고** 
 | 공통 작업 규칙 · 확인 단계 · 게으른 사다리 | `work-rules` |
 | 지난 문제·실수 기록 | `lessons` |
 | 매니저 · 싱글턴 · 자동 생성 | `singleton` |
-| 씬 구성 · 게임 흐름 · 일시정지 · 재시작 | `scene-structure` |
+| 씬 구성 · 게임 흐름 · 일시정지 | `scene-structure` |
 | Reactive 상태 · 구독 | `reactive` |
 | UI · 캔버스 · 카메라 스택 · UI 이펙트 | `ui-system` |
 | 오브젝트 풀 | `object-pool` |

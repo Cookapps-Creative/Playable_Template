@@ -12,7 +12,7 @@ description: Use when wiring the ad's start/end into the Playworks (Luna) runtim
 
 - 다루는 것: `PlayworksManager` 시작/종료, `GamePause` 의 System 정지, `CTAButton`, `#if UNITY_LUNA` 규칙, 기기 언어.
 - 다루지 않는 것: 분석 이벤트 → `playworks-analytics`. 대시보드 변수 → `playworks-config`. 빌드 제약·입력·압축 → `playworks-build`.
-  게임 흐름(`InGameManager`)·메뉴 정지·재시작 → `scene-structure`.
+  게임 흐름(`InGameManager`)·메뉴 정지 → `scene-structure`.
 
 **핵심 파일** — `Scripts/Playworks/PlayworksManager.cs` · `Scripts/Core/GamePause.cs` · `Scripts/Playworks/CTAButton.cs` ·
 `Scripts/Core/Localization/LocalizationManager.cs`(언어 해석)
@@ -51,7 +51,7 @@ Luna.Unity.LifeCycle.OnResume → PlayworksManager.OnLunaResumed → GamePause.R
 
 - 구독은 `PlayworksManager.OnSingletonAwake` 가 한다(`#if` 없음 — 에디터 스텁은 이벤트가 오지 않을 뿐). `GamePause` 는 Luna 를 모르는 순수 정지 상태 관리자다.
   **`PlayworksManager` 는 씬에 배치돼 있어야** 첫 탭 전에 오는 OnPause 도 받는다.
-- 사유는 플래그라 `Menu` 와 겹칠 수 있고 **모든 사유가 풀려야** 재개된다. 메뉴 정지·배속·재시작 규칙은 `scene-structure`.
+- 사유는 플래그라 `Menu` 와 겹칠 수 있고 **모든 사유가 풀려야** 재개된다. 메뉴 정지·배속 규칙은 `scene-structure`.
 - 에디터 테스트: `GamePause` 컴포넌트 컨텍스트 메뉴 **Test/Luna OnPause · OnResume**.
 
 ## CTA — `CTAButton`
@@ -87,6 +87,6 @@ Luna.Unity.LifeCycle.OnResume → PlayworksManager.OnLunaResumed → GamePause.R
 
 ## References
 
-- `scene-structure` — `InGameManager` 게임 흐름, `GamePause` 메뉴 정지·배속·Retry
+- `scene-structure` — `InGameManager` 게임 흐름, `GamePause` 메뉴 정지·배속
 - `playworks-analytics` — 시작/종료에 묶여 자동 발화되는 이벤트
 - `playworks-config` — `LocalizationConfig.TargetLanguage` 등 대시보드 변수

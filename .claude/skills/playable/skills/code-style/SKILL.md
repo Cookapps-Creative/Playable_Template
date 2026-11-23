@@ -56,7 +56,7 @@ description: Use whenever writing, editing, or reviewing a C# file in this playa
 | `FindObjectOfType` / `Manager.Instance` 남용 | `Singletons.Get<T>()` (정리 코드는 `Singletons.TryGet`) |
 | 매니저에 `Awake`/`OnDestroy` 선언 | `OnSingletonAwake` / `OnSingletonDestroy` override |
 | `Time.timeScale` 직접 대입 | `GamePause.SetBaseTimeScale` / `Pause` / `Resume` |
-| `SceneManager.LoadSceneAsync` | 동기 `SceneManager.LoadScene` (재시작 전 `GamePause` 해제) |
+| `SceneManager.LoadSceneAsync` | 동기 `SceneManager.LoadScene` (씬을 다시 로드하는 게임은 로드 전 `GamePause` 해제) |
 | `Instantiate` / `Destroy` (반복 오브젝트) | `ObjectPoolManager` (`PooledObject` + `PoolEntry`) |
 | `AudioSource` 직접 생성·제어 | `AudioManager` + `BGMType` / `SFXType` |
 | `Luna.Unity.LifeCycle` 직접 호출 | `PlayworksManager` (게임 코드는 `InGameManager` 경유) |

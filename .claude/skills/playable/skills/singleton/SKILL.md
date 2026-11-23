@@ -116,5 +116,5 @@ private void Start()
 
 ## References
 
-- `scene-structure` — 씬 배치, `GamePause`, Retry
+- `scene-structure` — 씬 배치, `GamePause`
 - `reactive` — `ReactiveValue`/`ReactiveList` 와 구독 수명

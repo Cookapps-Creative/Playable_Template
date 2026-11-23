@@ -73,7 +73,7 @@ res.UnloadAll();
 
 - `Resources/` 에 넣은 에셋은 **참조 여부와 무관하게 빌드에 포함**된다 — 안 쓰는 에셋은 지운다.
 - 오디오는 번들 용량의 큰 축이다 — 짧게 자르고 모노로. 실제 압축은 `luna.json` 이 결정한다.
-- 게임 종료 시 `InGameManager.OnGameEnded` 가 이미 `StopAll()` 을 호출한다. Retry 시 BGM 은 처음부터 다시 재생된다.
+- 게임 종료 시 `InGameManager.OnGameEnded` 가 이미 `StopAll()` 을 호출한다.
 - 광고 일시정지 중에는 `GamePause` 가 전체 오디오를 멈춘다(에디터 `AudioListener.pause`, Luna 는 pause 가 없어 `AudioListener.volume` 0) — 별도 처리 불필요.
 
 ## Verify
@@ -83,4 +83,4 @@ res.UnloadAll();
 ## References
 
 - `playworks-build` — `luna.json` 오디오 압축 규칙
-- `scene-structure` — `GamePause`(오디오 정지), Retry 동작
+- `scene-structure` — `GamePause`(오디오 정지)

@@ -48,13 +48,18 @@ unity command eval 'Utils.PlayworksBuildValidator.Run();' --project-path "<프�
 
 컴파일과 검증기가 통과해도 여기까지 해야 확인이다 (`work-rules` 3번).
 
-- `editor_play` 뒤 변경이 닿는 화면까지 가서 바꾼 동작을 직접 밟는다. 정상 경로 하나와 실패·중단 경로 하나 이상 (예: 종료 직후 재시작, 닫았다 다시 열기, Luna 일시정지 중 입력).
+- `editor_play` 뒤 변경이 닿는 화면까지 가서 바꾼 동작을 직접 밟는다. 정상 경로 하나와 실패·중단 경로 하나 이상 (예: 종료 뒤 중복 종료 호출, 닫았다 다시 열기, Luna 일시정지 중 입력).
 - 입력을 흉내 낼 수 없으면 `eval` 로 진입점을 부른다. `eval` 은 statement block 이라 `using` 이 안 되므로 타입을 완전 수식한다.
   ```csharp
   var m = Core.Singletons.Get<InGame.InGameManager>(); m.OnGameStarted(); m.OnGameEnded(true);
   ```
 - 본 것을 적는다: 콘솔의 새 Error·예외 수, 화면이 의도대로인지(`capture_game_view`, Overlay UI 포함은 `source=screen`), 어떤 입력에 어떤 반응이 있었는지.
-- 콘솔을 읽을 때는 스택 트레이스 때문에 출력이 크다. `clear_console` 뒤 필요한 구간만 읽는다.
+- **에디터가 전면 창이 아니면 플레이 모드 프레임이 진행되지 않는다.** 동기 코드(로그, UI 열기)는 실행되지만 트윈·코루틴·`Update` 가 멈춰 버그처럼 보인다.
+  시간이 흘러야 보이는 것을 확인하기 전에 `Time.frameCount` 가 두 `eval` 사이에 늘어나는지 보고, 늘지 않으면 한 `eval` 안에서
+  `for (int i = 0; i < 250; i++) UnityEditor.EditorApplication.Step();` 으로 진행시킨다. `Step()` 이 남기는 일시정지는 `editor_stop` 뒤
+  `UnityEditor.EditorApplication.isPaused = false;` 로 되돌린다. Run In Background 는 프로젝트 설정이라 켜지 않는다.
+- 콘솔을 읽을 때는 스택 트레이스 때문에 출력이 크다. `clear_console` 뒤 필요한 구간만 읽거나, `eval` 안에서 `Application.logMessageReceived` 로 로그를 모아 반환값으로 받는다.
+- CLI 의 `eval` 응답은 보낸 코드를 그대로 되돌려 주고, 반환 문자열은 줄바꿈이 이스케이프된 **한 줄**이다. 줄 단위로 자르면(`cut`, `head`) 결과를 잃는다 — 파일로 받은 뒤 `result.result` 만 뽑는다.
 - 확인이 끝나면 `editor_stop`. 밟지 못한 경로는 `NOT RUN` 과 이유를 적고 Step 4 표의 수동 항목으로 넘긴다.
 
 ## Step 4: 핵심 경로 (`quick` 이면 변경과 닿는 항목만)

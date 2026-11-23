@@ -24,7 +24,7 @@ description: Use when adding, mapping, or verifying analytics events for the pla
 - `Luna.Unity.Analytics.*` / `Luna.Unity.Analytics.Applovin.*` **직접 호출 금지.** `.jslib` 사용 불가.
 - `GameStart` / `Cleared` / `Failed` / `EndCardShown` 은 `PlayworksManager` 가 이미 발화한다 — **중복 호출 금지.**
 - `Awake`/초기화 단계에서 호출하지 않는다 (Luna SDK 준비 전이라 누락된다).
-- `GameStart`·`Progress25/50/75`·`EndCardShown` 은 세션당 **1회만** — `PlayableAnalytics.Track` 이 두 번째 호출부터 무시한다(Luna 동일 이름 32회 한도). `Cleared`/`Failed`/`Retry` 는 재도전마다 다시 나간다.
+- `GameStart`·`Progress25/50/75`·`EndCardShown` 은 세션당 **1회만** — `PlayableAnalytics.Track` 이 두 번째 호출부터 무시한다(Luna 동일 이름 32회 한도). `Cleared`/`Failed`/`Retry` 는 1회 제한이 없어 호출할 때마다 나간다.
 
 ## 이벤트 매핑
 
@@ -52,7 +52,7 @@ PlayableAnalytics.Track(PlayableAnalyticsEvent.Progress50);
 | `Cleared` / `Failed` | `PlayworksManager.OnGameEnded(isCleared)` | 없음 — `InGameManager.OnGameEnded(isCleared)` 만 |
 | `Progress25/50/75` | — | 게임 로직에서 직접 호출 |
 | `EndCardShown` | `PlayworksManager.OnEndCardShown()` | 없음 — `InGameManager.OnGameEnded` 가 엔드카드를 연 뒤, `PlayworksManager.OnGameEnded`(= `LifeCycle.GameEnded()`) **앞에** 호출 |
-| `Retry` | `PlayworksManager.OnRetry()` | 없음 — `InGameManager.Retry()` 가 호출 |
+| `Retry` | — (템플릿에는 재도전이 없다) | 재도전을 구현하는 게임이면 직접 호출 |
 
 **마일스톤 기준** — 흐름을 4구간으로 나눈다. 라운드 기반이면 ⌈N/4⌉·⌈N/2⌉·⌈3N/4⌉, 단일 라운드면 진행 게이지 도달 시점.
 
