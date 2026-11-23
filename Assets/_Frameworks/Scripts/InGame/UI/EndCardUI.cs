@@ -1,11 +1,6 @@
-using System;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.UI;
-using Core;
 using Core.Tweening;
 using Core.UI;
-using Playworks;
 using Utils;
 
 namespace InGame

@@ -82,7 +82,9 @@ namespace InGame
 
             Singletons.Get<PlayworksManager>().OnGameStarted();
             Singletons.Get<InGameUIManager>().OnGameStarted();
-            Singletons.Get<AudioManager>().PlayBGM(BGMType.Count);
+
+            // TODO: 적 소환, 배경음악 재생 등 게임 시작 처리
+            // Singletons.Get<AudioManager>().PlayBGM(BGMType.Count);
         }
 
         public void OnGameEnded(bool isCleared)
