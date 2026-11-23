@@ -24,12 +24,15 @@ allowed-tools: Read, Glob, Grep, Bash(git *), Bash(unity *)
   unity status --format json --no-banner                         # 열린 에디터 목록
   unity command editor_status --project-path "<프로젝트 루트>" --format json --no-banner
   ```
+- CLI 의 도구 인수는 `--level warn` 형식으로 쓴다 (`console level=warn` 은 `INVALID_COMMAND_ARGS` 로 실패한다).
+  `--result-only` 를 붙이면 봉투(command·parameters·target) 없이 결과만 나온다.
 - 플레이 중·컴파일 중이거나 저장하지 않은 씬이 있으면 끼어들지 않는다. 씬 저장은 부르지 않는다.
 - 연결 실패·Safe Mode 는 `unity:unity-cli`. 도구 표는 [references/verification.md](references/verification.md).
 
 ## Step 1: 컴파일
 
 - `recompile` → `recompile_status` 가 `completed`/`up_to_date` → `console_status` 의 `compilationFailed` 가 false.
+- 끝났는지는 `status` 값으로만 판단한다. `recompile_status` 응답에는 컴파일 중에도 `"failed": false` 가 항상 들어 있어, `failed` 문자열로 종료를 잡으면 첫 응답에서 빠져나온다.
 - 컴파일 에러가 있으면 즉시 **FAIL**.
 - 에디터를 열 수 없으면 `NOT RUN` 으로 기록한다. NOT RUN 은 FAIL 이 아니고 PASS 도 아니다.
 
@@ -59,7 +62,7 @@ unity command eval 'Utils.PlayworksBuildValidator.Run();' --project-path "<프�
   `for (int i = 0; i < 250; i++) UnityEditor.EditorApplication.Step();` 으로 진행시킨다. `Step()` 이 남기는 일시정지는 `editor_stop` 뒤
   `UnityEditor.EditorApplication.isPaused = false;` 로 되돌린다. Run In Background 는 프로젝트 설정이라 켜지 않는다.
 - 콘솔을 읽을 때는 스택 트레이스 때문에 출력이 크다. `clear_console` 뒤 필요한 구간만 읽거나, `eval` 안에서 `Application.logMessageReceived` 로 로그를 모아 반환값으로 받는다.
-- CLI 의 `eval` 응답은 보낸 코드를 그대로 되돌려 주고, 반환 문자열은 줄바꿈이 이스케이프된 **한 줄**이다. 줄 단위로 자르면(`cut`, `head`) 결과를 잃는다 — 파일로 받은 뒤 `result.result` 만 뽑는다.
+- CLI 의 `eval` 응답은 보낸 코드를 그대로 되돌려 주고, 반환 문자열은 줄바꿈이 이스케이프된 **한 줄**이다. 줄 단위로 자르면(`cut`, `head`) 결과를 잃는다 — `--result-only` 로 반환값만 받거나, 파일로 받은 뒤 `result.result` 만 뽑는다.
 - 확인이 끝나면 `editor_stop`. 밟지 못한 경로는 `NOT RUN` 과 이유를 적고 Step 4 표의 수동 항목으로 넘긴다.
 
 ## Step 4: 핵심 경로 (`quick` 이면 변경과 닿는 항목만)
@@ -104,7 +107,8 @@ unity command eval 'Utils.PlayworksBuildValidator.Run();' --project-path "<프�
 ## Common Pitfalls
 
 - 에디터가 둘 이상 열려 있으면 MCP 가 다른 프로젝트로 붙을 수 있다. `projectPath` 를 확인하지 않고 `eval`·`recompile` 을 보내지 않는다.
-- 플레이 모드 진입 직후에는 도메인 리로드로 연결이 한 번 끊길 수 있다. `editor_status` 가 `playing` 인지 확인한 뒤 다음 명령을 보낸다.
+- 플레이 모드 진입 직후에는 도메인 리로드로 연결이 한 번 끊길 수 있다. `editor_status` 의 `playMode` 가 `playing` 인지 확인한 뒤 다음 명령을 보낸다.
+  플레이 중에는 `status` 도 `ready` 가 아니라 `playing` 이므로, "`ready` 가 될 때까지 대기" 로 짜면 끝나지 않는다.
 - PASS WITH WARNINGS 는 인계를 막지 않는다. `quick` 은 특정 실패를 고친 뒤 재확인용이다.
 
 ## References
