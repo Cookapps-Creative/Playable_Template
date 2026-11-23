@@ -1,0 +1,8 @@
+{
+  "name": "playable",
+  "displayName": "Playable Template Conventions",
+  "version": "1.0.0",
+  "description": "Playworks(Luna SDK) 플레이어블 광고 템플릿의 아키텍처·규약·작업 절차 스킬 (빌드 제약, 코드 규칙, 싱글턴, 씬, UI, 풀, 트윈, 오디오, 로컬라이징, Playworks 생명주기·대시보드·분석·빌드·성능, 리뷰·스모크 체크·에셋 감사).",
+  "author": { "name": "Cookapps-Creative" },
+  "keywords": ["unity", "playable-ad", "playworks", "luna", "conventions"]
+}

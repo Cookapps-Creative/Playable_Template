@@ -92,5 +92,7 @@ FR2_Cache.asset*
 # Playworks 빌드 산출물 · 성능 측정 결과
 /LunaTemp/
 perf_out/
-/.claude/skills/playworks-perf/scripts/out/
+/.claude/skills/playable/skills/playworks-perf/scripts/out/
+# 에이전트별 메모리 (세션마다 쌓이는 개인 기록 — 공유할 내용은 playable:lessons 에 쓴다)
+/.claude/agent-memory/
 __pycache__/

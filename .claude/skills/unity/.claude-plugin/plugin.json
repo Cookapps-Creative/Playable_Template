@@ -1,0 +1,11 @@
+{
+  "name": "unity",
+  "displayName": "Unity",
+  "version": "0.0.0-skills-main-snapshot",
+  "description": "Unity 공식 스킬 (Unity-Technologies/skills 의 skills-main.zip 스냅샷). 공식 Agent Plugin(unity-agent-plugin) 으로 교체할 때는 이 폴더를 통째로 바꾸고 playable:project-layout 의 호환표를 새 스킬 이름에 맞춘다.",
+  "author": {
+    "name": "Unity Technologies",
+    "url": "https://unity.com"
+  },
+  "keywords": ["unity", "gamedev"]
+}

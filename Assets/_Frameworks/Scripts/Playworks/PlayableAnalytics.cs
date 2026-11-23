@@ -27,7 +27,7 @@ namespace Playworks
     /// 여기 포함되지 않는 이벤트:
     ///   - <c>LOADING</c> / <c>LOADED</c> / <c>CTA_CLICKED</c> — Luna SDK 가 광고 로딩/클릭 시점에 자동 송출
     ///   - <c>DISPLAYED</c> — Luna 유료 AppLovin 타겟 빌드는 자동, 무료 unityads 빌드는 HTML 후처리 단계에서
-    ///     <c>luna:started</c> 이벤트에 바인딩해 발화시켜야 함 (자세한 내용은 .claude/skills/playworks-analytics 참고)
+    ///     <c>luna:started</c> 이벤트에 바인딩해 발화시켜야 함 (자세한 내용은 playable:playworks-analytics 스킬 참고)
     /// </summary>
     public enum ApplovinEvent
     {
@@ -51,7 +51,7 @@ namespace Playworks
     ///
     /// 사내 워크플로우는 광고 네트워크 대시보드에 직접 투입하는 방식만 사용하므로, 실제 통계는 TrackApplovin
     /// 경로에서만 수집된다. 다만 향후 Playworks 직접 투입 경로를 병행할 가능성에 대비해 두 채널을 모두
-    /// 호출 지점에 박아두는 것을 표준으로 한다. (자세한 내용은 .claude/skills/playworks-analytics 참고)
+    /// 호출 지점에 박아두는 것을 표준으로 한다. (자세한 내용은 playable:playworks-analytics 스킬 참고)
     ///
     /// 무료 플랜의 unityads 빌드는 <c>Luna.Unity.Analytics.Applovin</c> 네임스페이스가 빈 stub 으로만 존재하므로,
     /// AppLovin 캠페인에 직접 투입하기 전에 <b>HTML 후처리로 7개 LogChallenge* 메서드를 주입</b>해야 한다.
