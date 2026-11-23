@@ -100,9 +100,7 @@ namespace InGame
 
             Singletons.Get<PlayworksManager>().OnGameStarted();
             Singletons.Get<InGameUIManager>().OnGameStarted();
-
-            // TODO: 적 소환, 배경음악 재생 등 게임 시작 처리
-            // Singletons.Get<AudioManager>().PlayBGM(BGMType.Count);
+            Singletons.Get<AudioManager>().PlayBGM(BGMType.Count);
         }
 
         public void OnGameEnded(bool isCleared)
@@ -115,10 +113,8 @@ namespace InGame
             Singletons.Get<GamePause>().SetBaseTimeScale(0f);
 
             Singletons.Get<InGameUIManager>().OnGameEnded(isCleared, CanRetry ? (System.Action)Retry : null);
-            Singletons.Get<PlayworksManager>().OnGameEnded(isCleared);
             Singletons.Get<PlayworksManager>().OnEndCardShown();
-            
-            // TODO: 적 소환 중지 등 게임 종료 처리
+            Singletons.Get<PlayworksManager>().OnGameEnded(isCleared);
             Singletons.Get<AudioManager>().StopAll();
         }
 
