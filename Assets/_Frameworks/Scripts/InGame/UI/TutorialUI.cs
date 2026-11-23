@@ -1,6 +1,7 @@
 using System;
 using UnityEngine.EventSystems;
 using Core.UI;
+using Playworks;
 
 namespace InGame
 {
@@ -19,6 +20,13 @@ namespace InGame
         private Action _onTapped;
         private bool _isTapped;
 
+        public override void ShowUI()
+        {
+            base.ShowUI();
+            
+            PlayableAnalytics.Track(PlayableAnalyticsEvent.TutorialStart);
+        }
+
         public override void SetInfo(BaseUIData uiData)
         {
             base.SetInfo(uiData);
@@ -32,6 +40,8 @@ namespace InGame
         {
             if (_isTapped) return;
             _isTapped = true;
+            
+            PlayableAnalytics.Track(PlayableAnalyticsEvent.TutorialComplete);
 
             var onTapped = _onTapped;
             CloseUI();

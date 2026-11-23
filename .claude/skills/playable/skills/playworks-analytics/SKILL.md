@@ -22,9 +22,9 @@ description: Use when adding, mapping, or verifying analytics events for the pla
 
 - 게임 코드는 **`PlayableAnalytics.Track(PlayableAnalyticsEvent)` 만** 호출한다.
 - `Luna.Unity.Analytics.*` / `Luna.Unity.Analytics.Applovin.*` **직접 호출 금지.** `.jslib` 사용 불가.
-- `GameStart` / `Cleared` / `Failed` / `EndCardShown` 은 `PlayworksManager` 가 이미 발화한다 — **중복 호출 금지.**
+- `GameStart` / `Cleared` / `Failed` / `EndCardShown` 은 `PlayworksManager` 가, `TutorialStart` / `TutorialComplete` 는 `TutorialUI` 가 이미 발화한다 — **중복 호출 금지.**
 - `Awake`/초기화 단계에서 호출하지 않는다 (Luna SDK 준비 전이라 누락된다).
-- `GameStart`·`Progress25/50/75`·`EndCardShown` 은 세션당 **1회만** — `PlayableAnalytics.Track` 이 두 번째 호출부터 무시한다(Luna 동일 이름 32회 한도). `Cleared`/`Failed`/`Retry` 는 1회 제한이 없어 호출할 때마다 나간다.
+- `TutorialStart`·`TutorialComplete`·`GameStart`·`Progress25/50/75`·`EndCardShown` 은 세션당 **1회만** — `PlayableAnalytics.Track` 이 두 번째 호출부터 무시한다(Luna 동일 이름 32회 한도). `Cleared`/`Failed`/`Retry` 는 1회 제한이 없어 호출할 때마다 나간다.
 
 ## 이벤트 매핑
 
@@ -34,6 +34,8 @@ PlayableAnalytics.Track(PlayableAnalyticsEvent.Progress50);
 
 | `PlayableAnalyticsEvent` | Luna | AppLovin |
 |---|---|---|
+| `TutorialStart` | `EventType.TutorialStarted` | — |
+| `TutorialComplete` | `EventType.TutorialComplete` | — |
 | `GameStart` | `EventType.LevelStart` | `ChallengeStarted` |
 | `Progress25` / `50` / `75` | 커스텀 `"ChallengePass25/50/75"` | `ChallengePass25/50/75` |
 | `Cleared` | `EventType.LevelWon` | `ChallengeSolved` |
@@ -48,6 +50,8 @@ PlayableAnalytics.Track(PlayableAnalyticsEvent.Progress50);
 
 | 이벤트 | 발화 위치 | 게임 코드가 할 일 |
 |---|---|---|
+| `TutorialStart` | `TutorialUI.ShowUI()` | 없음 — 튜토리얼이 화면에 뜰 때 나간다 (HUD 위에 띄워도 같다) |
+| `TutorialComplete` | `TutorialUI.OnPointerDown()` | 없음 — 탭으로 닫힐 때, 콜백(`OnGameStarted`)보다 먼저 나간다. 완료 조건이 탭 한 번이 아닌 튜토리얼은 게임 코드가 완료 시점에 직접 호출 |
 | `GameStart` | `PlayworksManager.OnGameStarted()` | 없음 — `InGameManager.OnGameStarted()` 만 |
 | `Cleared` / `Failed` | `PlayworksManager.OnGameEnded(isCleared)` | 없음 — `InGameManager.OnGameEnded(isCleared)` 만 |
 | `Progress25/50/75` | — | 게임 로직에서 직접 호출 |

@@ -18,6 +18,8 @@ namespace Playworks
         Failed,
         Retry,
         EndCardShown,
+        TutorialStart,
+        TutorialComplete,
     }
 
     /// <summary>
@@ -158,7 +160,9 @@ namespace Playworks
                 [PlayableAnalyticsEvent.Cleared]      = new Mapping(EventType.LevelWon, ApplovinEvent.ChallengeSolved),
                 [PlayableAnalyticsEvent.Failed]       = new Mapping(EventType.LevelFailed, ApplovinEvent.ChallengeFailed),
                 [PlayableAnalyticsEvent.Retry]        = new Mapping(EventType.LevelRetry, ApplovinEvent.ChallengeRetry),
-                [PlayableAnalyticsEvent.EndCardShown] = new Mapping(EventType.EndCardShown, isOncePerSession: true), // AppLovin 대응 없음
+                [PlayableAnalyticsEvent.EndCardShown] = new Mapping(EventType.EndCardShown, isOncePerSession: true),               // Applovin 대응 없음
+                [PlayableAnalyticsEvent.TutorialStart]    = new Mapping(EventType.TutorialStarted, isOncePerSession: true),        // Applovin 대응 없음
+                [PlayableAnalyticsEvent.TutorialComplete] = new Mapping(EventType.TutorialComplete, isOncePerSession: true),       // Applovin 대응 없음
             };
 
         // 세션 안에서 이미 나간 1회성 이벤트, 광고는 세션이 하나라 정적이어도 무방

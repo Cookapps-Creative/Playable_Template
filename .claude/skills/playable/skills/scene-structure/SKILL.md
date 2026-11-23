@@ -23,7 +23,7 @@ description: Use when editing the single InGameScene, wiring scene managers, imp
 - 게임 시작/종료는 **반드시 `InGameManager` 경유**. `PlayworksManager`·UIManager 를 게임 코드에서 직접 부르지 않는다.
 - **`Time.timeScale` 은 `GamePause` 만 바꾼다** — `SetBaseTimeScale` / `Pause` / `Resume`.
 - 씬 로드는 동기 `SceneManager.LoadScene` 만 (`LoadSceneAsync` 금지). 템플릿에는 씬 전환·재시작이 없다.
-- `GameStart`/`Cleared`/`Failed` 분석 이벤트는 이미 자동 발화된다 — **중복 호출 금지**.
+- `TutorialStart`/`TutorialComplete`/`GameStart`/`Cleared`/`Failed`/`EndCardShown` 분석 이벤트는 이미 자동 발화된다 — **중복 호출 금지** (발화 위치는 `playworks-analytics` 의 호출 지점 표).
 
 ## 씬 구성
 
@@ -55,6 +55,7 @@ description: Use when editing the single InGameScene, wiring scene managers, imp
 ```csharp
 // InGameManager.Start → InGameUIManager.ShowTutorial(OnGameStarted)
 //   TutorialUI 는 매니저를 모른다 — 화면 아무 곳이나 탭(PointerDown)하면 자신을 닫고 TutorialUIData.OnTapped 를 호출
+//   분석 TutorialStart(표시 시)·TutorialComplete(탭 시)는 TutorialUI 가 직접 발화한다
 Singletons.Get<InGameManager>().OnGameStarted();          // 첫 유저 인터랙션 (게임 고유 시작 조작에서 직접 불러도 됨)
 //   → GamePause.SetBaseTimeScale(GameplayConfig.TimeScale)
 //   → PlayworksManager.OnGameStarted()   (Luna GameStarted + 분석 GameStart)
