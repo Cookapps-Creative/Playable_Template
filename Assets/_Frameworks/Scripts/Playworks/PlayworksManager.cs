@@ -1,3 +1,4 @@
+using UnityEngine;
 using Core;
 using Utils;
 
@@ -10,6 +11,8 @@ namespace Playworks
     /// </summary>
     public class PlayworksManager : SingletonBehaviour<PlayworksManager>
     {
+        private const string LUNA_TMP_FIX = "_LunaTmpFix";     // TMP 셰이더의 전역 변수
+
         #region LifeCycle
 
         protected override bool PersistAcrossScenes => true;
@@ -22,6 +25,14 @@ namespace Playworks
 
             Luna.Unity.LifeCycle.OnPause += OnLunaPaused;
             Luna.Unity.LifeCycle.OnResume += OnLunaResumed;
+        }
+
+        // 첫 텍스트가 그려지기 전에 TMP 셰이더 보정을 켠다 (셰이더 쪽은 TmpShaderLunaPatcher)
+        private void Start()
+        {
+#if UNITY_LUNA
+            Shader.SetGlobalFloat(LUNA_TMP_FIX, 1f);
+#endif
         }
 
         protected override void OnSingletonDestroy()

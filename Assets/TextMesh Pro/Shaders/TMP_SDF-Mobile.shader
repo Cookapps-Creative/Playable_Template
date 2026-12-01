@@ -122,6 +122,8 @@ SubShader {
         float _UIMaskSoftnessY;
         int _UIVertexColorAlwaysGammaSpace;
 
+		float _LunaTmpFix;		// Luna TMP 3.0.6 packs the SDF scale in texcoord1.y. Do not add to Properties: a material value hides the global
+
 		pixel_t VertShader(vertex_t input)
 		{
 			pixel_t output;
@@ -131,7 +133,8 @@ SubShader {
 			UNITY_TRANSFER_INSTANCE_ID(input, output);
 			UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-			float bold = step(input.texcoord0.w, 0);
+			float sdfScale = lerp(input.texcoord0.w, input.texcoord1.y, _LunaTmpFix);
+			float bold = step(sdfScale, 0);
 
 			float4 vert = input.vertex;
 			vert.x += _VertexOffsetX;
@@ -142,7 +145,7 @@ SubShader {
 			pixelSize /= float2(_ScaleX, _ScaleY) * abs(mul((float2x2)UNITY_MATRIX_P, _ScreenParams.xy));
 
 			float scale = rsqrt(dot(pixelSize, pixelSize));
-			scale *= abs(input.texcoord0.w) * _GradientScale * (_Sharpness + 1);
+			scale *= abs(sdfScale) * _GradientScale * (_Sharpness + 1);
 			if(UNITY_MATRIX_P[3][3] == 0) scale = lerp(abs(scale) * (1 - _PerspectiveFilter), scale, abs(dot(UnityObjectToWorldNormal(input.normal.xyz), normalize(WorldSpaceViewDir(vert)))));
 
 			float weight = lerp(_WeightNormal, _WeightBold, bold) / 4.0;

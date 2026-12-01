@@ -56,6 +56,12 @@ namespace Utils
         // 소멸자(~TypeName())는 Luna(Bridge) 미지원
         private static readonly Regex DestructorPattern = new Regex(@"^\s*~\w+\s*\(");
 
+        // luna.json unity.unusedMethods 의 UnityEngine.Shader 항목. 다른 클래스의 같은 이름 메서드와 섞이지 않게 이 항목만 잘라 본다
+        private static readonly Regex ShaderMethodsPattern = new Regex(
+            @"""className""\s*:\s*""UnityEngine\.Shader""\s*,\s*""staticMethods""\s*:\s*\[[^\]]*\]\s*,\s*""instanceMethods""\s*:\s*\[[^\]]*\]");
+        private static readonly Regex ExcludedSetGlobalFloatPattern = new Regex(
+            @"""name""\s*:\s*""(SetGlobalFloat(?:\$1)?)""\s*,\s*""excluded""\s*:\s*true");
+
         private static readonly List<Func<List<Issue>>> Rules = new List<Func<List<Issue>>>
         {
             CheckPackages,
@@ -64,6 +70,7 @@ namespace Utils
             CheckBuildScenes,
             CheckRenderPipeline,
             CheckFonts,
+            CheckTmpShaders,
             CheckEventSystem,
             CheckSceneManagers,
             CheckForbiddenApis,
@@ -220,6 +227,22 @@ namespace Utils
                 CheckFontAsset(fallbacks[i], $"'{font.name}' 의 폴백", visited, issues);
         }
 
+        // Luna 의 TMP 는 SDF 스케일을 texcoord1.y 에 싣는다 — 셰이더를 고치지 않으면 빌드에서 글자 가장자리가 계단진다
+        private static List<Issue> CheckTmpShaders()
+        {
+            var issues = new List<Issue>();
+            foreach (string guid in TmpShaderLunaPatcher.ShaderGuids)
+            {
+                string path;
+                var state = TmpShaderLunaPatcher.GetState(guid, out path);
+                if (state == TmpShaderLunaPatcher.EState.Patchable)
+                    issues.Add(Issue.Warning($"{path} — 빌드에서 글자 가장자리가 계단진다. PlayableAds > Tools > Patch TMP Shaders For Luna 를 실행할 것"));
+                else if (state == TmpShaderLunaPatcher.EState.Unknown)
+                    issues.Add(Issue.Warning($"{path} — Luna 글자 보정이 없고 원문이 달라 자동 패치도 안 된다. TMP 버전과 직접 수정 여부를 확인하고 TmpShaderLunaPatcher 의 세 변경을 손으로 넣을 것"));
+            }
+            return issues;
+        }
+
         private static List<Issue> CheckEventSystem()
         {
             var issues = new List<Issue>();
@@ -369,6 +392,11 @@ namespace Utils
                 if (path.StartsWith(SCRIPTS_ROOT) && !path.Contains("/Editor/"))
                     issues.Add(Issue.Error($"luna.json scripts.excludes 에 '{path}' — 프레임워크 스크립트가 빌드에서 빠진다. Playworks 창에서 제외를 풀 것"));
             }
+
+            // 제외되면 PlayworksManager 의 Shader.SetGlobalFloat 호출이 빌드에서 빠져 글자 보정이 켜지지 않는다
+            string shaderMethods = ShaderMethodsPattern.Match(json).Value;
+            foreach (Match method in ExcludedSetGlobalFloatPattern.Matches(shaderMethods))
+                issues.Add(Issue.Error($"luna.json unity.unusedMethods 의 UnityEngine.Shader '{method.Groups[1].Value}' 가 제외돼 있다 — TMP 글자 보정이 켜지지 않는다. excluded 를 false 로 바꿀 것"));
             return issues;
         }
 
