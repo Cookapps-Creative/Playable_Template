@@ -2,8 +2,10 @@ using UnityEngine;
 using Core.Pool;
 using Core.Reactive;
 using Utils;
+using Common.Config;
+using InGame.Interface;
 
-namespace InGame
+namespace InGame.Characters
 {
     /// <summary>
     /// [템플릿] 전투 유닛 공용 베이스 — Player / Companion / Enemy 의 부모.

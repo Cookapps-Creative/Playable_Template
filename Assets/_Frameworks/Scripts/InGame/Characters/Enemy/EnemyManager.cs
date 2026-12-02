@@ -1,7 +1,7 @@
 using Core;
 using Utils;
 
-namespace InGame
+namespace InGame.Characters
 {
     [PlacedInScene]
     public class EnemyManager : SingletonBehaviour<EnemyManager>

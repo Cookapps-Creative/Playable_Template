@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace InGame
+namespace InGame.Interface
 {
     public interface IDamageable
     {

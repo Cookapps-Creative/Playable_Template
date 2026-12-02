@@ -1,4 +1,4 @@
-using Playworks;
+using Playworks.Config;
 using UnityEngine;
 using UnityEngine.UI;
 using Utils;

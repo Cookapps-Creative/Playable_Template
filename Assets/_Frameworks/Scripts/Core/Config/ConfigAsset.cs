@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Core
+namespace Core.Config
 {
     /// <summary>
     /// 설정 카테고리 베이스. 카테고리마다 서브클래스 1개 + Resources/Config 에 에셋 1개를 두고

@@ -1,6 +1,7 @@
 using UnityEngine;
+using InGame;
 
-namespace InGame
+namespace Common.Config
 {
     /// <summary>
     /// 캐릭터 스탯 최상위. 그룹별 추상 클래스(<see cref="PlayerStats"/> / <see cref="CompanionStats"/> / <see cref="EnemyStats"/>)를 거쳐

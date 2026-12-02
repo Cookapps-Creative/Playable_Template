@@ -1,7 +1,7 @@
 using Core.UI;
 using Utils;
 
-namespace InGame
+namespace InGame.UI
 {
     public class EndCardUIData : BaseUIData
     {

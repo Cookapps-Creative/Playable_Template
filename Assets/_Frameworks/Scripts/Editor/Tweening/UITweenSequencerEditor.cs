@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using Core.Tweening;
 
-namespace Core.Tweening
+namespace Utils
 {
     /// <summary>
     /// UITweenSequencer 인스펙터. 설정한 순서/간격이 실제로 몇 초에 재생되는지 표로 보여주고,

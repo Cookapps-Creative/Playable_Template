@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using Core.UI;
 using Playworks;
 
-namespace InGame
+namespace InGame.UI
 {
     public class TutorialUIData : BaseUIData
     {

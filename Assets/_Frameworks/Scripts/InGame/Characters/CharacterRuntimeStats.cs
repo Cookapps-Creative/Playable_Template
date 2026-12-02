@@ -1,4 +1,6 @@
-namespace InGame
+using Common.Config;
+
+namespace InGame.Characters
 {
     /// <summary>
     /// 인스턴스별 런타임 스탯 베이스. <see cref="CharacterStats"/>(공유 ScriptableObject)에서 값을 복사하며

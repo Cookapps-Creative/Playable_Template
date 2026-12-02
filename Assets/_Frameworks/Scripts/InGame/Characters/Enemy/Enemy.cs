@@ -1,4 +1,6 @@
-namespace InGame
+using Common.Config;
+
+namespace InGame.Characters
 {
     /// <summary>
     /// [템플릿] Character 의 적 유닛. AI(타겟 추적, 공격 패턴), 드롭 등 고유 로직을 여기에 추가한다. ObjectPool 사용 권장.

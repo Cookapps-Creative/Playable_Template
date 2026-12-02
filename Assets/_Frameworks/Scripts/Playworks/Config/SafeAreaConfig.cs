@@ -1,7 +1,7 @@
 using UnityEngine;
-using Core;
+using Core.Config;
 
-namespace Playworks
+namespace Playworks.Config
 {
     /// <summary>
     /// 화면 비율(%) 기준 최소 여백. 광고 웹뷰가 safeArea 를 안 줄 때를 대비해 기기 safeArea 와 비교해 더 안쪽을 쓴다.

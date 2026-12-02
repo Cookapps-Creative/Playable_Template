@@ -2,7 +2,7 @@ using System;
 using Core.UI;
 using Utils;
 
-namespace InGame
+namespace InGame.UI
 {
     /// <summary>
     /// 인게임 씬에서 사용되는 UI를 관리하는 싱글턴 매니저 클래스

@@ -1,7 +1,8 @@
 using UnityEngine;
 using Core;
+using Core.Config;
 
-namespace Playworks
+namespace Playworks.Config
 {
     [CreateAssetMenu(menuName = "PlayableAds/Config/Localization", fileName = "LocalizationConfig")]
     public class LocalizationConfig : ConfigAsset

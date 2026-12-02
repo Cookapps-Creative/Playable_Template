@@ -1,4 +1,6 @@
-namespace InGame
+using Common.Config;
+
+namespace InGame.Characters
 {
     /// <summary>
     /// [템플릿] Character 의 플레이어 조작 유닛. 입력 처리, 스킬, 장비 등 고유 로직을 여기에 추가한다.

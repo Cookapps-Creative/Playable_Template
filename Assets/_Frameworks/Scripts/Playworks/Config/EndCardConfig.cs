@@ -1,7 +1,7 @@
 using UnityEngine;
-using Core;
+using Core.Config;
 
-namespace Playworks
+namespace Playworks.Config
 {
     /// <summary>
     /// 엔드카드 대시보드 설정.

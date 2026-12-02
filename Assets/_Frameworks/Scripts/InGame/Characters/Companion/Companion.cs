@@ -1,4 +1,6 @@
-namespace InGame
+using Common.Config;
+
+namespace InGame.Characters
 {
     /// <summary>
     /// [템플릿] Character 의 아군 동료 유닛 (펫·소환수·NPC 아군). 플레이어 추종, 자동 공격 등 고유 로직을 여기에 추가한다.

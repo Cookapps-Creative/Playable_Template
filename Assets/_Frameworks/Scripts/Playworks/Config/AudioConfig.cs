@@ -1,7 +1,7 @@
 using UnityEngine;
-using Core;
+using Core.Config;
 
-namespace Playworks
+namespace Playworks.Config
 {
     [CreateAssetMenu(menuName = "PlayableAds/Config/Audio", fileName = "AudioConfig")]
     public class AudioConfig : ConfigAsset

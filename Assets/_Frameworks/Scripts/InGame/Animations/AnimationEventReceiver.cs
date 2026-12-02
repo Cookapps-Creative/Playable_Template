@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Scripting;
 using Utils;
 
-namespace InGame
+namespace InGame.Animations
 {
     /// <summary>
     /// Animator 의 Animation Event 를 수신해서 구독자에게 릴레이.

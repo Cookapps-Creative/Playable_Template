@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace InGame
+namespace InGame.Animations
 {
     /// <summary>
     /// Animator 파라미터 이름의 사전 해시값 캐시.

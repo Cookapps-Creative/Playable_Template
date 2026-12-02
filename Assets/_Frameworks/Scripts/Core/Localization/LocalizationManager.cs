@@ -1,5 +1,5 @@
 using UnityEngine;
-using Playworks;
+using Playworks.Config;
 using Utils;
 
 namespace Core.Localization

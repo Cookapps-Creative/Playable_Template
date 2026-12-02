@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 using Random = UnityEngine.Random;
-using Playworks;
+using Playworks.Config;
 using Utils;
 
 namespace Core

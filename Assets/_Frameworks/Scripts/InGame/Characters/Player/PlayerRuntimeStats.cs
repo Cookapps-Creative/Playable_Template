@@ -1,4 +1,4 @@
-namespace InGame
+namespace InGame.Characters
 {
     /// <summary>
     /// [템플릿] 플레이어 그룹 런타임 스탯. 플레이어 전용 값(스킬 쿨타임 등)을 필드로 추가하고 Load 를 override 해

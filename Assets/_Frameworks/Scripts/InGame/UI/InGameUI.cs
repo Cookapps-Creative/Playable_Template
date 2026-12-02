@@ -1,7 +1,7 @@
 using Core;
 using Core.UI;
 
-namespace InGame
+namespace InGame.UI
 {
     /// <summary>
     /// 인게임 씬에서 사용되는 UI의 기반 클래스

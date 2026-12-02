@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using Core.Tweening;
 
-namespace Core.Tweening
+namespace Utils
 {
     /// <summary>
     /// 플레이 모드 밖에서 트윈을 구동해 씬뷰/게임뷰에 미리보기를 보여준다.

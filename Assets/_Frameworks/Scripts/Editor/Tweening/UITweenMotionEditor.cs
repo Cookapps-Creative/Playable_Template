@@ -1,7 +1,8 @@
 using UnityEditor;
 using UnityEngine;
+using Core.Tweening;
 
-namespace Core.Tweening
+namespace Utils
 {
     /// <summary>
     /// UITweenMotion 인스펙터. 프리셋에 따라 의미 없는 항목은 감추고, 씬을 실행하지 않고도

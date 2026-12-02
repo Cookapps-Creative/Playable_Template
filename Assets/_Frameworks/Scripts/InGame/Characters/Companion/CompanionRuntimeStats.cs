@@ -1,4 +1,4 @@
-namespace InGame
+namespace InGame.Characters
 {
     /// <summary>
     /// [템플릿] 동료 그룹 런타임 스탯. 동료 전용 값(추종 거리 등)을 필드로 추가하고 Load 를 override 해
