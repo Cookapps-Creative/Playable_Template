@@ -86,6 +86,16 @@ Sprite logo = Singletons.Get<LocalizationManager>().GetSprite("logo");
 - 빌드 글리프는 `luna.json` 의 `font.alphabet` 과도 연동된다. 중복 글리프 정리 — **PlayableAds > Tools > Remove Duplicated Chars**.
 - 공식 `unity:optimize-text-mesh-pro` 의 TMP 일반 원칙은 참고하되, Dynamic 아틀라스 권고는 따르지 않는다.
 
+### Luna 빌드의 글자 보정 (`_LunaTmpFix`)
+
+- Luna 런타임의 TMP(3.0.6)는 SDF 스케일을 `uv2.y`(셰이더의 `texcoord1.y`)에 싣고, Unity 6 TMP 셰이더는 `texcoord0.w` 를 읽는다. 그대로 두면 빌드에서 스케일이 늘 1 이 되어 작은 글자 가장자리가 계단지고 Bold 가 빠진다.
+- **PlayableAds > Tools > Patch TMP Shaders For Luna** 가 `TMP_SDF`·`TMP_SDF-Mobile` 에 전역 `_LunaTmpFix` 를 넣어 `lerp(texcoord0.w, texcoord1.y, _LunaTmpFix)` 로 읽게 한다. 원문이 예상과 다르면 고치지 않고 알린다. 다시 실행해도 안전하다.
+- `PlayworksManager.Start` 가 `#if UNITY_LUNA` 로 전역 값을 1 로 켠다. 에디터·일반 빌드는 0 이라 수정 전과 같게 그린다.
+- `_LunaTmpFix` 를 셰이더 `Properties` 에 넣지 않는다 — 머티리얼 값이 전역 값을 가린다.
+- TMP Essential Resources 를 다시 임포트하면 셰이더가 원본으로 돌아간다. 패치를 다시 실행한다 (검증기 경고로 잡힌다).
+- `luna.json` 이 `UnityEngine.Shader.SetGlobalFloat` 를 스트리핑하면 호출이 빌드에서 빠진다 (검증기 에러).
+- 머티리얼을 스케일별로 바꿔 끼우는 C# 보정(`LunaTextFix` 류)은 쓰지 않는다. 실측에서 프레임당 1.5 ms(대기)~10 ms(피크, CPU 4배 스로틀)였고 머티리얼 사본이 수십 개 생겼다.
+
 ## Common Pitfalls
 
 - `LocalSprite` 에 참조된 스프라이트는 언어와 무관하게 **전부 빌드에 포함**된다 — 글자가 박힌 이미지는 언어 중립 이미지 + 텍스트로 대체.

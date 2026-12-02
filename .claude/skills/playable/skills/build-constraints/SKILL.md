@@ -29,7 +29,7 @@ description: Use before writing, editing, or reviewing any code, scene, prefab, 
 | 네트워크·저장소 | `UnityWebRequest`, `HttpClient`, `PlayerPrefs`, 파일 I/O | 모든 에셋은 빌드에 포함 |
 | 비동기 로드 | `Resources.LoadAsync`, `LoadSceneAsync`, Addressables | `ResourceManager.Load<T>()`, 동기 `SceneManager.LoadScene` |
 | 실행 순서 | `[DefaultExecutionOrder]`·Script Execution Order (Luna 에서 동작하지 않는다) | Awake 에서 다른 매니저 값을 읽지 않는다 |
-| 렌더링 | 런타임 카메라 스택 조작(`cameraStack.Add/Remove`), UGUI 스텐실 `Mask`·커스텀 UI 셰이더, Coffee `UIParticle` 패키지, `.jslib` | `InGameScene` 에 미리 구성, 자체 `Core.UI.UIParticle` |
+| 렌더링 | 런타임 카메라 스택 조작(`cameraStack.Add/Remove`), UGUI 스텐실 `Mask`·커스텀 UI 셰이더, Coffee `UIParticle` 패키지, `.jslib` | `InGameScene` 에 미리 구성, 자체 `Core.UI.UIParticle`. 예외: TMP 셰이더의 `_LunaTmpFix` 패치 (→ `localization`) |
 | SDK | `Luna.Unity.LifeCycle`·`Luna.Unity.Analytics` 직접 호출 | `PlayworksManager`·`PlayableAnalytics`. 그 외 `Luna.Unity.*` 는 `#if UNITY_LUNA` |
 | 기타 | DOTween, `Debug.Log`, 반복 오브젝트의 `Instantiate`/`Destroy`, `Time.timeScale` 직접 대입, `System.Linq` | `Core.Tweening`, `Utils.Log`, `ObjectPoolManager`, `GamePause` |
 

@@ -66,7 +66,7 @@ Luna.Unity.LifeCycle.OnResume → PlayworksManager.OnLunaResumed → GamePause.R
 
 - Playworks 패키지는 에디터용 `Luna.Unity.*` 스텁을 제공한다. **본문이 비어 있거나 예외를 던지는** 멤버가 섞여 있어, 반환값을 쓰는 호출은 반드시 `#if UNITY_LUNA` 로 감싸고 `#else` 에 에디터 대체값을 둔다.
 - `UNITY_LUNA` 는 Playworks 빌드가 정의한다. 에디터·일반 Unity 빌드에서는 정의되지 않는다.
-- 현재 `#if UNITY_LUNA` 를 쓰는 곳: `GamePause`(AudioListener pause/volume 분기), `LocalizationManager`(기기 언어), `PlayworksManager.InstallFullGame`, `Core/UI/UIParticle`(파티클 채널 읽기).
+- 현재 `#if UNITY_LUNA` 를 쓰는 곳: `GamePause`(AudioListener pause/volume 분기), `LocalizationManager`(기기 언어), `PlayworksManager.InstallFullGame`, `PlayworksManager.Start`(TMP 셰이더 전역 `_LunaTmpFix` 켜기 → `localization`), `Core/UI/UIParticle`(파티클 채널 읽기).
 
 ## 기기 언어
 

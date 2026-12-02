@@ -37,7 +37,7 @@ description: Use when building or deploying the playable ad with Playworks (Luna
 | 저장소 | `PlayerPrefs`·파일 I/O 불가 |
 | 실행 순서 | `[DefaultExecutionOrder]`·Script Execution Order 미동작 — Awake 에서 다른 매니저 값을 읽지 않는다 |
 | 카메라 | `cameraStack.Add/Remove` 미동작 → `InGameScene` 에 미리 구성 |
-| 렌더링 | UGUI 스텐실 `Mask`·커스텀 UI 셰이더가 제대로 그려지지 않음. Coffee `UIParticle` 패키지 미지원 → 자체 `Core.UI.UIParticle`. `Image`(Tiled) 는 반복 없이 늘어남 → `UITiledRawImage`. alpha 0 UI 도 그대로 그려짐(숨기려면 `Canvas.enabled=false`). 처음 켜진 하위 캔버스의 `overrideSorting` 무시 → `BaseUIManager` 가 다음 프레임에 재적용 |
+| 렌더링 | UGUI 스텐실 `Mask`·커스텀 UI 셰이더가 제대로 그려지지 않음 (예외: TMP 셰이더 `_LunaTmpFix` 패치 → `localization`). Coffee `UIParticle` 패키지 미지원 → 자체 `Core.UI.UIParticle`. `Image`(Tiled) 는 반복 없이 늘어남 → `UITiledRawImage`. alpha 0 UI 도 그대로 그려짐(숨기려면 `Canvas.enabled=false`). 처음 켜진 하위 캔버스의 `overrideSorting` 무시 → `BaseUIManager` 가 다음 프레임에 재적용 |
 | JS | `.jslib` 는 Luna 컴파일러가 dead code 로 제거 |
 | Luna API | `Luna.Unity.*` 는 `#if UNITY_LUNA` (→ `playworks-lifecycle`) |
 | 물리 | 불필요 Rigidbody/Collider 자제 |
@@ -71,6 +71,7 @@ Playworks 빌드는 인스펙터 **Import Settings 를 전부 무시**하고 루
 - **생명주기**: 첫 터치에 `GameStarted`, 종료 시 `GameEnded`·엔드카드, CTA 클릭 → 스토어 (`playworks-lifecycle`).
 - **대시보드 변수**: 그룹·라벨이 뜨고 값 변경이 반영되는가. 프리팹을 거쳐 간접 참조된 에셋도 포함됐는가 (`playworks-config`).
 - **렌더링**: 마스크·커스텀 셰이더·`UIParticle`·카메라 스택(UI 오버레이) 이 에디터와 같은가.
+- **TMP 글자**: 첫 화면부터 작은 글자 가장자리가 계단지지 않는가. Bold·외곽선·그림자(Underlay), `TMP_SDF-Mobile` 을 쓰는 폰트도 본다. 계단지면 셰이더 패치와 `luna.json` 의 `SetGlobalFloat` 스트리핑을 확인한다 (`localization`).
 - **SafeArea**: 세로/가로 에뮬레이션에서 여백이 적용되는가.
 - **용량·화질**: 총 번들 크기, `stats.json` 상위 에셋, 텍스처 밴딩 (`playworks-asset-conversion`).
 - **분석**: 투입 경로에 맞는 이벤트가 찍히는가 (`playworks-analytics`).

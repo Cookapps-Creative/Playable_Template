@@ -106,6 +106,7 @@ public override void SetInfo(BaseUIData uiData)
   (Luna 문서는 Stencil 지원·`RectMask2D` 불완전이라고 하지만, 실제 빌드에서 마스크가 새던 경험으로 정한 규칙 — `UIShineSweep` 주석 참고. 꼭 필요하면 빌드로 확인 후 쓴다)
 - **캔버스를 동적/정적으로 나눠도 Luna 에서는 이득이 없다.** Unity 와 달리 캔버스가 자식 메시를 합치지 않고 Graphic 마다 자기 메시를 따로 들며 더러워진 것만 리빌드한다. 드로우 수 = Graphic 수. 줄이려면 Graphic 개수를 줄이고, 숨길 UI 는 `Canvas.enabled = false`, 자주 바뀌는 요소에 `LayoutGroup`/`ContentSizeFitter` 를 붙이지 않는다.
 - **커스텀 UI 셰이더가 Luna 빌드에서 그려지지 않는다**(에디터는 정상) → 기본 UI 셰이더 + CPU 로 구운 텍스처.
+  예외는 TMP 셰이더의 `_LunaTmpFix` 패치 하나다 (→ `localization`). 다른 셰이더 수정의 근거로 쓰지 않는다.
 - `Image` 의 **Tiled** 모드는 Luna 가 반복하지 않고 늘려 그린다 → `UITiledRawImage`(RawImage `uvRect` 로 반복).
 - Coffee `UIParticle` 패키지는 Luna 빌드 미지원. UI 위 파티클은 자체 `Core/UI/UIParticle`(ParticleSystem 을 Graphic 으로 그림,
   Luna 에서는 `ParticleSystemLowLevelApi` 채널을 읽음)을 쓴다. 하이어라키 순서대로 그려지고 Local 시뮬레이션 공간이면 캔버스 px 단위.

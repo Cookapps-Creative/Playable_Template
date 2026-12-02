@@ -42,7 +42,7 @@ color: pink
 
 ## 하지 않는 것
 
-- 스텐실 `Mask`, 커스텀 UI 셰이더, Coffee `UIParticle` 패키지, `Image`(Tiled) 를 쓰지 않는다 — Luna 빌드에서 제대로 그려지지 않는다 (`ui-system`, `build-constraints`).
+- 스텐실 `Mask`, 커스텀 UI 셰이더, Coffee `UIParticle` 패키지, `Image`(Tiled) 를 쓰지 않는다 — Luna 빌드에서 제대로 그려지지 않는다 (`ui-system`, `build-constraints`). 예외는 TMP 셰이더의 `_LunaTmpFix` 패치뿐이다 (`localization`).
 - 메인 카메라를 교체하거나 UI 카메라 스택을 바꾸지 않는다. 씬을 새로 만들지 않는다.
 - 게임 상태를 UI 에 두지 않는다.
 - 일반 ParticleSystem 을 UI 레이어에 두지 않는다.

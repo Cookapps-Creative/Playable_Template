@@ -63,6 +63,7 @@ unity command eval 'Utils.PlayworksBuildValidator.Run();' --project-path "<프�
   `UnityEditor.EditorApplication.isPaused = false;` 로 되돌린다. Run In Background 는 프로젝트 설정이라 켜지 않는다.
 - 콘솔을 읽을 때는 스택 트레이스 때문에 출력이 크다. `clear_console` 뒤 필요한 구간만 읽거나, `eval` 안에서 `Application.logMessageReceived` 로 로그를 모아 반환값으로 받는다.
 - CLI 의 `eval` 응답은 보낸 코드를 그대로 되돌려 주고, 반환 문자열은 줄바꿈이 이스케이프된 **한 줄**이다. 줄 단위로 자르면(`cut`, `head`) 결과를 잃는다 — `--result-only` 로 반환값만 받거나, 파일로 받은 뒤 `result.result` 만 뽑는다.
+- **셰이더를 바꾼 직후 캡처하면 글자·메시가 하늘색 사각형으로 찍힌다.** 에디터가 셰이더를 비동기로 컴파일하는 동안의 대체 셰이더다. 버그로 판단하기 전에 `UnityEditor.ShaderUtil.anythingCompiling` 이 false 가 될 때까지 기다리거나 `ShaderUtil.CompilePass` 로 미리 컴파일한 뒤 다시 찍는다.
 - 확인이 끝나면 `editor_stop`. 밟지 못한 경로는 `NOT RUN` 과 이유를 적고 Step 4 표의 수동 항목으로 넘긴다.
 
 ## Step 4: 핵심 경로 (`quick` 이면 변경과 닿는 항목만)

@@ -28,10 +28,12 @@ Playworks(Luna SDK)로 빌드하는 모바일 게임 **플레이어블 광고** 
 |---|---|
 | Playworks 플러그인(`Packages/Playworks`), URP, uGUI | 없으면 컴파일되지 않는다 |
 | TMP Essential Resources | 검증기 경고 |
+| TMP 셰이더 Luna 패치 (**PlayableAds > Tools > Patch TMP Shaders For Luna**). 셰이더가 `Assets/TextMesh Pro/` 에 있어 `_Frameworks` 와 함께 넘어가지 않는다 | 검증기 경고 |
 | Build Settings 에 `InGameScene`(또는 복제본) 등록 | 검증기 에러·경고 |
 | Active Input Handling = Input Manager (Old) | 검증기 에러 |
 | `luna.json` 의 `assets.export` 에 `resources` | 검증기 경고 |
 | `luna.json` 의 `scripts.excludes` 에 프레임워크 스크립트 없음 | 검증기 에러 |
+| `luna.json` 이 `UnityEngine.Shader.SetGlobalFloat` 를 스트리핑하지 않음 | 검증기 에러 |
 
 `_Frameworks` 는 폴더 밖 에셋을 참조하지 않고(패키지 컴포넌트만), 커스텀 레이어·태그·소팅 레이어도 쓰지 않는다 (2026-11-23 확인).
 
@@ -49,7 +51,7 @@ Playworks(Luna SDK)로 빌드하는 모바일 게임 **플레이어블 광고** 
 | 경로 | 내용 |
 |---|---|
 | `Assets/_Frameworks/Scripts/{Core,Playworks,Utils}/` | 프레임워크 런타임 |
-| `Assets/_Frameworks/Scripts/Editor/` | 에디터 툴 (`PlayworksBuildValidator`, 로컬라이제이션 에디터, Tween 미리보기) |
+| `Assets/_Frameworks/Scripts/Editor/` | 에디터 툴 (`PlayworksBuildValidator`, `TmpShaderLunaPatcher`, 로컬라이제이션 에디터, Tween 미리보기) |
 | `Assets/_Frameworks/Scripts/{Common,InGame}/` | 게임 코드 (+ 하위 `UI/`) |
 | `Assets/_Frameworks/Scenes/InGameScene.unity` | 단일 씬. 매니저·카메라 스택(MainCam → InGameUICam)·캔버스가 미리 배치돼 있다 |
 | `Assets/_Frameworks/Resources/UI/` | UI 프리팹 (타입 이름 = 파일명) |
