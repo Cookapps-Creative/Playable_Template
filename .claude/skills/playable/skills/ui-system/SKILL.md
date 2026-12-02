@@ -92,7 +92,7 @@ public override void SetInfo(BaseUIData uiData)
 {
     base.SetInfo(uiData);
     var player = ((HpBarUIData)uiData).Player;
-    player.CurrentHP.Subscribe(hp => _slider.value = hp / (float)player.MaxHP).AddTo(Disposables);
+    player.CurrentHP.Subscribe(hp => _slider.value = hp / (float)player.Runtime.MaxHP).AddTo(Disposables);
 }
 ```
 

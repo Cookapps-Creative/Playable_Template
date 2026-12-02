@@ -76,7 +76,7 @@ var wave = Singletons.Get<ConfigManager>().Get<WaveConfig>();   // 리스트에 
 
 - 변수가 클래스 단위이므로 **종류마다 다른 대시보드 값**이 필요하면 **종류마다 클래스**를 만든다
   (`CharacterStats` → `EnemyStats` → `SlimeStats`/`BossStats` … 구체 클래스에 필드 선언). 계층·런타임 사본은 `scene-structure` 의 스캐폴드 문서.
-- ScriptableObject 는 에셋당 객체 하나라 **공유**된다 — 런타임에 쓰지 않는다. 인스턴스별로 바꿔야 하면 `OnGet` 에서 값을 복사한 사본(`CharacterRuntimeStats`)을 고친다.
+- ScriptableObject 는 에셋당 객체 하나라 **공유**된다 — 런타임에 쓰지 않는다. 인스턴스별로 바꿔야 하면 `Awake`·`OnGet` 에서 값을 복사한 사본(`CharacterRuntimeStats`)을 고친다.
 - 종류별 대시보드 노출이 필요 없고 공통 배율(적 HP ×1.5 등)로 충분하면, 배율 필드를 `ConfigAsset` 카테고리에 두는 쪽이 클래스 수가 적다.
 
 ## 어디에 둘지

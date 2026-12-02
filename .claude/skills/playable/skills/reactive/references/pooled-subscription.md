@@ -4,7 +4,7 @@
 
 ```csharp
 // ❌ 장기 생존 HUD 가 개별 풀 인스턴스를 구독
-enemy.CurrentHP.Subscribe(hp => _bossHpBar.value = hp / (float)enemy.MaxHP).AddTo(this);
+enemy.CurrentHP.Subscribe(hp => _bossHpBar.value = hp / (float)enemy.Runtime.MaxHP).AddTo(this);
 //   적 Despawn → 풀 재사용(다른 적) → 구독 그대로 → 엉뚱한 적의 HP 추적
 ```
 
@@ -19,14 +19,16 @@ public class EnemyHpBar : MonoBehaviour   // Enemy 프리팹 자식에 부착
     [SerializeField] private Slider _slider;
     [SerializeField] private Enemy _enemy;
 
-    private void Awake()
+    private void Start()
     {
-        _enemy.CurrentHP.Subscribe(hp => _slider.value = hp / (float)_enemy.MaxHP).AddTo(this);
+        _enemy.CurrentHP.Subscribe(hp => _slider.value = hp / (float)_enemy.Runtime.MaxHP).AddTo(this);
     }
 }
 ```
 
-`Awake` 는 인스턴스 생성 시 1회, 풀 재사용돼도 추가 호출 없음. 구독 수명이 풀 오브젝트와 자동 일치.
+`Start` 는 인스턴스당 1회, 풀 재사용돼도 추가 호출 없음. 구독 수명이 풀 오브젝트와 자동 일치.
+`Awake` 에서 구독하지 않는다 — 같은 오브젝트의 `Character.Awake`(스탯 초기화)보다 먼저 돌 수 있어 `Runtime` 이 null 일 수 있다
+(Luna 는 실행 순서 지정을 지원하지 않는다). `Start` 는 모든 `Awake` 뒤에 돈다.
 
 ## ✅ 해결 2 — 컬렉션 이벤트로 동적 구독 페어링 (외부 HUD 가 목록 전체 추적 시)
 

@@ -20,7 +20,7 @@ description: Use when spawning or recycling repeated objects (projectiles, effec
 - 반복 오브젝트에 **`Instantiate`/`Destroy` 직접 사용 금지.** 대상 클래스는 `PooledObject` 상속.
 - 모든 풀은 **string 키 하나로 식별**된다. `Get<T>(key)` 의 `T` 는 캐스팅 용도일 뿐.
 - 풀 구성은 **인스펙터 `Pool Entries` 우선**, 런타임 `CreatePool` 은 필요할 때만 (씬 초기화 시 1회).
-- 상태 리셋은 **`OnGet()`** 에서. 오버라이드 시 `base.OnGet()` / `base.Awake()` 필수.
+- 상태 리셋은 **`OnGet()`** 에서. 오버라이드 시 `base.OnGet()` / `base.Awake()` 필수 (`Character` 는 `OnGet` 이 sealed — `OnSpawned` 사용).
 - `ObjectPoolManager` 는 **씬 종속** — 씬을 넘어 살아야 하는 오브젝트는 풀에 넣지 않는다.
 
 ## 풀 구성
@@ -79,11 +79,16 @@ public class TrailReset : MonoBehaviour, IPoolCallbacks   // PooledObject 를 �
 }
 ```
 
+`PooledObject` 를 상속한 클래스가 `IPoolCallbacks` 를 구현할 때는 **명시적 구현**(`void IPoolCallbacks.OnReturn()`)으로 쓴다 —
+`PooledObject.OnReturn()` 과 이름이 같아 암시적 구현이면 기존 메서드가 인터페이스 구현으로 잡힌다 (`Character` 참고).
+
 ## Common Pitfalls
 
 - 키가 중복되면 경고 후 **뒤 항목은 무시**된다.
 - `Get` 쪽에서 매번 초기화 코드를 반복하지 말고 `OnGet` 에 모은다.
 - 풀링된 엔티티를 장기 생존 객체(HUD 등)가 `AddTo(this)` 로 구독하면 재사용된 다른 개체를 추적한다 → `reactive`.
+- 풀 객체는 반납돼도 파괴되지 않으므로 `CoroutineUtils.Call*(…, owner)` 타이머와 `AddTo(this)` 구독이 반납·재대여 뒤에도 살아 있다 —
+  타이머 id 는 반납 시점(`IPoolCallbacks.OnReturn`, `Character.OnDespawned`)에 `Cancel`, 대여 단위 구독은 대여 단위 `CompositeDisposable` 에.
 
 ## Verify
 

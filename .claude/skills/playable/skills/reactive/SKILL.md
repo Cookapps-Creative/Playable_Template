@@ -31,7 +31,7 @@ protected readonly ReactiveValue<int> _currentHP = new ReactiveValue<int>();
 public IReadOnlyReactiveValue<int> CurrentHP => _currentHP;
 public void TakeDamage(int d) => _currentHP.Value -= d;          // 같은 값이면 통지 생략
 
-player.CurrentHP.Subscribe(hp => _slider.value = hp / (float)player.MaxHP).AddTo(this);
+player.CurrentHP.Subscribe(hp => _slider.value = hp / (float)player.Runtime.MaxHP).AddTo(this);
 ```
 
 - `Subscribe(onNext, invokeNow = true)` — 기본값이면 구독 즉시 현재 값으로 1회 콜백.

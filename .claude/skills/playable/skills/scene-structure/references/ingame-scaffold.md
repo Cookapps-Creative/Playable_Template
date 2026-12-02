@@ -10,7 +10,7 @@ InGame/                                   namespace InGame
   DamageText.cs / DamageTextManager.cs
   Interface/IDamageable.cs                namespace InGame.Interface — void TakeDamage(GameObject instigator, int damageAmount)
   Characters/                             namespace InGame.Characters (하위 폴더도 같음)
-    Character.cs                          abstract : PooledObject, IDamageable
+    Character.cs                          abstract : PooledObject, IDamageable, IPoolCallbacks
     CharacterRuntimeStats.cs              인스턴스별 런타임 스탯 (에셋에서 복사, 버프 등 수정 대상)
     Player/{Player, PlayerManager, PlayerRuntimeStats}.cs
     Companion/{Companion, CompanionRuntimeStats}.cs      (매니저 없음 — 필요 시 PlayerManager 가 관리)
@@ -26,25 +26,34 @@ Common/Config/Character/                  namespace Common.Config
 ## `Character` 베이스
 
 ```csharp
-public abstract class Character : PooledObject, IDamageable
+public abstract class Character : PooledObject, IDamageable, IPoolCallbacks
 {
     [SerializeField] protected CharacterStats _stats;   public CharacterStats Stats => _stats;   // 프리팹 인스펙터에서 지정 — 공유 원본, 읽기만
     public ECharacterType Type => _stats != null ? _stats.Type : ECharacterType.None;   // 종류는 스탯 에셋이 정한다
 
-    protected CharacterRuntimeStats _runtime;   public CharacterRuntimeStats Runtime => _runtime;   // 인스턴스 사본 — 버프 등은 여기를 고친다
+    protected CharacterRuntimeStats _runtime;   public CharacterRuntimeStats Runtime => _runtime;   // 인스턴스 사본 — 외부에서도 수정 가능, MaxHP 를 바꿔도 HP 는 다시 맞추지 않는다
     protected readonly ReactiveValue<int> _currentHP = new ReactiveValue<int>();
     public IReadOnlyReactiveValue<int> CurrentHP => _currentHP;   // 읽기 전용 노출 (DIP)
     public bool IsDead => _currentHP.Value <= 0;
 
     protected virtual CharacterRuntimeStats CreateRuntime();   // 그룹 클래스가 override (Enemy → EnemyRuntimeStats 등)
     protected virtual void LoadStats();        // _runtime 생성(1회) + _runtime.Load(_stats) — 이전 버프 제거
-    protected virtual void ResetStats();       // _currentHP = _runtime.MaxHP (풀 재사용 시)
+    protected virtual void ResetStats();       // _currentHP = _runtime.MaxHP (Awake·대여마다)
+    protected readonly CompositeDisposable RentDisposables;   // 대여 단위 구독 — 반납 시 Clear, 파괴 시 Dispose
+    protected override void Awake();           // base.Awake → LoadStats → ResetStats (풀 미사용 배치·풀 첫 생성)
+    public sealed override void OnGet();       // LoadStats → ResetStats → base.OnGet(활성화) → OnSpawned
+    protected virtual void OnSpawned() { }     // 대여·활성화 직후 (풀 경로만)
+    protected virtual void OnDespawned() { }   // 반납 직전 — CoroutineUtils 타이머 id Cancel
     public virtual void TakeDamage(GameObject instigator, int damageAmount) { }
 }
 ```
 
 - HP 는 `ReactiveValue<int>` 로 소유하고 **`IReadOnlyReactiveValue<int>` 로만 노출**한다.
-- `PooledObject` 를 상속하므로 풀과 바로 연동된다. `OnGet()` 오버라이드에서 `LoadStats()` → `ResetStats()` 호출.
+- `PooledObject` 를 상속하므로 풀과 바로 연동된다. `Awake` 에서 `LoadStats()` → `ResetStats()` 를 해 풀 없이 씬에 둬도 동작하고,
+  대여마다 `OnGet` 이 **활성화 전에** 다시 채운다(OnEnable·자식이 새 HP 를 본다).
+- `OnGet` 은 sealed — 대여 시 로직은 `OnSpawned`, 반납 정리는 `OnDespawned`, 대여 중 구독은 `.AddTo(RentDisposables)`.
+  풀 객체의 `CoroutineUtils` 타이머는 owner 로 끊기지 않으므로(반납돼도 파괴되지 않음) id 를 들고 `OnDespawned` 에서 `Cancel` 한다.
+- `IPoolCallbacks` 는 명시적 구현이다 — `PooledObject.OnReturn()`(비활성화·Transform 복원)과 이름이 같기 때문.
 - 서브클래스는 `protected EnemyStats EnemyStats => _stats as EnemyStats;`(원본) 와
   `protected EnemyRuntimeStats EnemyRuntime => (EnemyRuntimeStats)_runtime;`(사본) 로 그룹 전용 스탯을 읽는다 (Player/Companion 동일).
 - 읽는 쪽은 `character.Runtime.AttackPower` 처럼 **런타임 사본**을 본다. `Stats` 는 종류 판정·기본값 비교 용도.
@@ -60,7 +69,7 @@ public abstract class Character : PooledObject, IDamageable
 
 ```csharp
 public enum ECharacterType { None = 0, /* Player 1~99 */ /* Companion 100~199 */ /* Enemy 200~299 */ }
-ECharacterTypeRange.IsEnemy(type)   // 구간 체크 — EnemyManager.Spawn 등에서 잘못 넘긴 타입을 Log.Error 로 거른다
+ECharacterTypeRange.IsEnemy(type)   // 구간 체크 — 스폰 코드를 만들 때(템플릿에는 없음) 잘못 넘긴 타입을 Log.Error 로 거른다
 ```
 
 - 값은 프로젝트에서 채운다 (예: `Knight = 1`, `Pet = 100`, `Slime = 200`).
@@ -76,7 +85,7 @@ CharacterStats (abstract SO, 공유 원본 — 읽기만)      CharacterRuntimeS
                                (구체 클래스는 템플릿에 없음 — 프로젝트가 추가)
 ```
 
-ScriptableObject 는 에셋당 객체 하나라 같은 에셋을 꽂은 캐릭터들이 **공유**한다. 그래서 `Character` 는 `OnGet` 마다
+ScriptableObject 는 에셋당 객체 하나라 같은 에셋을 꽂은 캐릭터들이 **공유**한다. 그래서 `Character` 는 `Awake` 와 `OnGet` 마다
 `_runtime.Load(_stats)` 로 값을 복사하고, 버프·성장은 `_runtime` 만 고친다 (에셋을 고치면 전부 바뀌고 에디터에선 파일까지 저장된다).
 `CharacterStats` 프로퍼티는 전부 get 전용이라 실수로 쓸 수 없다. 그룹 전용 런타임 값은 `{Player|Companion|Enemy}RuntimeStats` 에
 필드를 추가하고 `Load` 를 override 해 같은 그룹의 `*Stats` 에서 복사한다 (세 클래스 모두 템플릿으로 준비돼 있다).
@@ -99,7 +108,7 @@ public class SlimeStats : EnemyStats
 }
 ```
 
-**종류 추가**: ① `ECharacterType` 에 값 추가 → ② 그룹 추상 클래스를 상속한 구체 클래스 (위 SlimeStats 형태, `Common/Config/Character/Stats/` 권장) →
+**종류 추가**: ① `ECharacterType` 에 값 추가 → ② 그룹 추상 클래스를 상속한 구체 클래스 (위 SlimeStats 형태, 클래스는 `Common/Config/Character/` 아래, 에셋은 아무 폴더(프리팹 옆 등)) →
 ③ `CreateAssetMenu` 로 에셋 생성 → ④ 프리팹 `Character._stats` 에 드래그.
 
 ## 비전투 광고에 적용
