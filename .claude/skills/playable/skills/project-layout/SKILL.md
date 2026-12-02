@@ -67,20 +67,29 @@ Playworks(Luna SDK)로 빌드하는 모바일 게임 **플레이어블 광고** 
 
 ## 네임스페이스 — 폴더 = 네임스페이스
 
-`Assembly-CSharp` 하나다 (asmdef 없음). **하위 폴더는 1단계까지만** 네임스페이스로 쓴다 (`InGame/UI/` → `InGame`).
+`Assembly-CSharp` 하나다 (asmdef 없음). **최상위 폴더 + 하위 1단계까지** 네임스페이스로 쓰고, 더 깊은 폴더는 한 단계 위로 합친다
+(`InGame/UI/` → `InGame.UI`, `Core/Tweening/Extensions/` → `Core.Tweening`). `Editor/` 는 예외로 하위 폴더까지 전부 `Utils`.
+타입과 같은 이름의 폴더는 복수형으로 짓는다 (`Characters`, `Animations`) — 네임스페이스가 `class Character`·`UnityEngine.Animation` 을 가린다.
 
 | 폴더 (`Assets/_Frameworks/Scripts/` 기준) | 네임스페이스 | 내용 |
 |------|-------------|------|
-| `Core/` | `Core` | `ConfigManager`, `Config/ConfigAsset`, `SingletonBehaviour<T>`, `Singletons`, `PlacedInScene`, `GamePause`, `InputIdleTracker`, `OrientationWatcher`, `GlobalEnums`, `AudioManager`, `ResourceManager`, `BaseCameraManager<T>` |
+| `Core/` | `Core` | `ConfigManager`, `SingletonBehaviour<T>`, `Singletons`, `PlacedInScene`, `GamePause`, `InputIdleTracker`, `OrientationWatcher`, `GlobalEnums`, `AudioManager`, `ResourceManager`, `BaseCameraManager<T>` |
+| `Core/Config/` | `Core.Config` | `ConfigAsset` |
 | `Core/Localization/` | `Core.Localization` | `LocalizationManager`, `LocalString`/`LocalSprite`, `LocalizedTextTMP`/`LocalizedUIImage` |
 | `Core/Pool/` | `Core.Pool` | `ObjectPoolManager`, `ObjectPool`, `PooledObject`, `PoolEntry`, `IPoolCallbacks` |
 | `Core/Reactive/` | `Core.Reactive` | `ReactiveValue<T>`, `ReactiveList<T>`, `CompositeDisposable` |
-| `Core/Tweening/` | `Core.Tweening` | `Tween`, `TweenSequence`, `TweenManager`, `UITweenMotion`, `UITweenSequencer` |
-| `Core/UI/` | `Core.UI` | `BaseUI`, `BaseUIManager<T>`, `SafeArea`, `SafeAreaBleed`, `TweenButton`, `UIAspectGuide`, `UIParticle`, `UITiledRawImage`, 이펙트 |
-| `Playworks/` | `Playworks` | `PlayworksManager`, `PlayableAnalytics`, `CTAButton`, `Config/{AudioConfig, LocalizationConfig, SafeAreaConfig, EndCardConfig}` |
+| `Core/Tweening/` (하위 `Extensions/`, `UI/` 포함) | `Core.Tweening` | `Tween`, `TweenSequence`, `TweenManager`, `UITweenMotion`, `UITweenSequencer` |
+| `Core/UI/` | `Core.UI` | `BaseUI`, `BaseUIManager<T>`, `SafeArea`, `SafeAreaBleed`, `TweenButton`, `UIAspectGuide`, `UIParticle`, `UITiledRawImage`, `FitContentScaler`, `TMPGradientOffset`, `OrientationLayoutSwitcher` |
+| `Playworks/` | `Playworks` | `PlayworksManager`, `PlayableAnalytics`, `CTAButton` |
+| `Playworks/Config/` | `Playworks.Config` | `AudioConfig`, `LocalizationConfig`, `SafeAreaConfig`, `EndCardConfig` |
 | `Utils/` | `Utils` | `Log`, `CoroutineUtils`, `NumberFormatExtensions` |
-| `Editor/` | `Utils` | 에디터 툴 — `Assembly-CSharp-Editor`, Luna 의 `**/Editor/` 제외 규칙에도 걸린다 |
-| `{Common,InGame}/` | 폴더명 | 게임 코드 (`Common/Config/GameplayConfig` 등 게임 카테고리, InGame 매니저·UI) |
+| `Editor/` (하위 `Tweening/` 포함) | `Utils` | 에디터 툴 — `Assembly-CSharp-Editor`, Luna 의 `**/Editor/` 제외 규칙에도 걸린다. namespace `Editor` 는 `UnityEditor.Editor` 와 충돌해 쓰지 않는다 |
+| `Common/Config/` (하위 `Character/` 포함) | `Common.Config` | `GameplayConfig`, `CharacterStats` 계층 |
+| `InGame/` | `InGame` | `InGameManager`, `InGameCameraManager`, `InGameEnums`, `DamageText`/`DamageTextManager` |
+| `InGame/Animations/` | `InGame.Animations` | `AnimationEventReceiver`, `AnimatorHash` |
+| `InGame/Characters/` (하위 `Player/`, `Companion/`, `Enemy/` 포함) | `InGame.Characters` | `Character`, `*RuntimeStats`, `PlayerManager`, `EnemyManager` |
+| `InGame/Interface/` | `InGame.Interface` | `IDamageable` |
+| `InGame/UI/` | `InGame.UI` | `InGameUI`, `InGameUIManager`, `InGameHUD`, `TutorialUI`, `EndCardUI` |
 
 ## 아키텍처
 
@@ -126,7 +135,8 @@ Playworks(Luna SDK)로 빌드하는 모바일 게임 **플레이어블 광고** 
 ## Common Pitfalls
 
 - 템플릿 저장소의 `luna.json`·ProjectSettings 가 "기본값으로 상속된다" 고 가정하지 않는다 — 넘어가지 않는다.
-- 하위 폴더를 2단계 이상 네임스페이스로 쓰면 `UnityEngine.UI`·`Camera` 와 이름이 충돌한다.
+- 하위 2단계 이상(`Core.Tweening.Extensions` 등)은 네임스페이스로 쓰지 않는다. 폴더 이름이 타입과 겹치면 복수형으로 짓는다.
+- 형제 네임스페이스(`InGame.UI` 에서 `InGame.Characters`)는 `using` 이 필요하다. 부모(`InGame`) 타입은 `using` 없이 보인다.
 - 플러그인 스킬은 세션의 작업 폴더에서만 읽힌다. 하위 폴더에서 Claude Code 를 띄우면 `/playable:*` 가 보이지 않는다.
 
 ## References

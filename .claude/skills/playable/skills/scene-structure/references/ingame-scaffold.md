@@ -3,23 +3,24 @@
 ## 파일 구성
 
 ```
-InGame/
+InGame/                                   namespace InGame
   InGameManager.cs        게임 흐름 (SKILL.md 의 "게임 흐름")
   InGameEnums.cs          ECharacterType (값 구간: Player 1~99 / Companion 100~199 / Enemy 200~299) + ECharacterTypeRange
   InGameCameraManager.cs
-  Interface/IDamageable.cs        void TakeDamage(GameObject instigator, int damageAmount)
-  Character/Character.cs          abstract : PooledObject, IDamageable
-  Character/CharacterRuntimeStats.cs   인스턴스별 런타임 스탯 (에셋에서 복사, 버프 등 수정 대상)
-  Character/Player/{Player, PlayerManager, PlayerRuntimeStats}.cs
-  Character/Companion/{Companion, CompanionRuntimeStats}.cs      (매니저 없음 — 필요 시 PlayerManager 가 관리)
-  Character/Enemy/{Enemy, EnemyManager, EnemyRuntimeStats}.cs
-Common/Config/Character/
+  DamageText.cs / DamageTextManager.cs
+  Interface/IDamageable.cs                namespace InGame.Interface — void TakeDamage(GameObject instigator, int damageAmount)
+  Characters/                             namespace InGame.Characters (하위 폴더도 같음)
+    Character.cs                          abstract : PooledObject, IDamageable
+    CharacterRuntimeStats.cs              인스턴스별 런타임 스탯 (에셋에서 복사, 버프 등 수정 대상)
+    Player/{Player, PlayerManager, PlayerRuntimeStats}.cs
+    Companion/{Companion, CompanionRuntimeStats}.cs      (매니저 없음 — 필요 시 PlayerManager 가 관리)
+    Enemy/{Enemy, EnemyManager, EnemyRuntimeStats}.cs
+  Animations/{AnimationEventReceiver, AnimatorHash}.cs   namespace InGame.Animations
+  UI/{InGameUI, InGameUIManager, InGameHUD, TutorialUI, EndCardUI}.cs   namespace InGame.UI
+Common/Config/Character/                  namespace Common.Config
   CharacterStats.cs       abstract SO (Type/MaxHP/AttackPower/AttackInterval/MoveSpeed 프로퍼티)
   {Player|Companion|Enemy}Stats.cs   그룹 추상 — 그룹 전용 스탯은 여기에 abstract 로 추가
   (종류별 구체 클래스는 프로젝트에서 추가 — 아래 "캐릭터 스탯" 의 SlimeStats 예시. 에셋은 프리팹 옆 등 아무 폴더)
-  Animation/{AnimationEventReceiver, AnimatorHash}.cs
-  DamageText.cs / DamageTextManager.cs
-  UI/{InGameUI, InGameUIManager, InGameHUD, TutorialUI, EndCardUI}.cs
 ```
 
 ## `Character` 베이스

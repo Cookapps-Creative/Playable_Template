@@ -43,7 +43,7 @@ public float SFXVolume = 1.0f;
 
 ## 전역 설정 — `ConfigAsset` + `ConfigManager`
 
-카테고리별 ScriptableObject(`Core.ConfigAsset` 서브클래스) 에셋 1개씩. 씬의 `ConfigManager._configs` 에 등록하고 타입으로 조회한다.
+카테고리별 ScriptableObject(`Core.Config.ConfigAsset` 서브클래스) 에셋 1개씩. 씬의 `ConfigManager._configs` 에 등록하고 타입으로 조회한다.
 
 | 카테고리 | 위치 | 필드 |
 |------|------|------|

@@ -41,9 +41,10 @@ description: Use whenever writing, editing, or reviewing a C# file in this playa
 
 ## 네임스페이스
 
-- 새 파일은 위치한 폴더의 네임스페이스로 감싼다. **하위 폴더는 1단계까지만** 쓴다 (`InGame/UI/` → `InGame`) —
-  `UnityEngine.UI`·`Camera` 등과의 이름 충돌을 피하기 위해서다. 폴더별 표는 `project-layout`.
-- 다른 네임스페이스 타입은 `using` 으로 가져온다 (상위 `Core` 의 타입은 `Core.UI` 안에서 `using` 없이 보인다).
+- 새 파일은 위치한 폴더의 네임스페이스로 감싼다. **최상위 + 하위 1단계까지** 쓰고 더 깊은 폴더는 위로 합친다
+  (`InGame/UI/` → `InGame.UI`, `Core/Tweening/UI/` → `Core.Tweening`). 타입과 같은 이름의 폴더는 복수형으로 짓는다
+  (`Characters`, `Animations`). 폴더별 표는 `project-layout`.
+- 다른 네임스페이스 타입은 `using` 으로 가져온다 (상위 `Core` 의 타입은 `Core.UI` 안에서 `using` 없이 보이지만, 형제 `Core.Config` 는 `using` 이 필요하다).
 - 에디터 전용 코드는 `Scripts/Editor/` (네임스페이스 `Utils`). 런타임 internal 멤버는 `Scripts/AssemblyInfo.cs` 의
   `InternalsVisibleTo("Assembly-CSharp-Editor")` 로 보인다.
 
