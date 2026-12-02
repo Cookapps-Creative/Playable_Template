@@ -13,5 +13,3 @@ MonoBehaviour:
   m_Name: GameplayConfig
   m_EditorClassIdentifier: 
   TimeScale: 1
-  IdleEndSeconds: 0
-  IdleHintSeconds: 3

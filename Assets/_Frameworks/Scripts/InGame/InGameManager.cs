@@ -1,4 +1,3 @@
-using UnityEngine;
 using Core;
 using Playworks;
 using Utils;
@@ -13,10 +12,6 @@ namespace InGame
 
         // 대시보드 설정 캐시 (LoadStats)
         private float _timeScale = 1f;
-        private float _idleEndSeconds;
-
-        // 무조작 종료 기준점 — 게임 시작 이후의 유휴만 센다 (InputIdleTracker.Now 기준)
-        private float _gameStartedAt;
 
         #region LifeCycle
 
@@ -33,11 +28,6 @@ namespace InGame
 
             // 첫 입력을 기다리는 조작 안내. 탭하면 OnGameStarted 가 불린다
             Singletons.Get<InGameUIManager>().ShowTutorial(OnGameStarted);
-        }
-
-        private void Update()
-        {
-            UpdateIdleEnd();
         }
 
         protected override void OnSingletonDestroy()
@@ -60,7 +50,6 @@ namespace InGame
             if (config == null) return;
 
             _timeScale = config.TimeScale;
-            _idleEndSeconds = config.IdleEndSeconds;
         }
 
         #endregion
@@ -78,7 +67,6 @@ namespace InGame
             Log.Info("[InGameManager::OnGameStarted]");
 
             Singletons.Get<GamePause>().SetBaseTimeScale(_timeScale);
-            _gameStartedAt = Singletons.Get<InputIdleTracker>().Now;
 
             Singletons.Get<PlayworksManager>().OnGameStarted();
             Singletons.Get<InGameUIManager>().OnGameStarted();
@@ -100,25 +88,6 @@ namespace InGame
             Singletons.Get<PlayworksManager>().OnEndCardShown();
             Singletons.Get<PlayworksManager>().OnGameEnded(isCleared);
             Singletons.Get<AudioManager>().StopAll();
-        }
-
-        #endregion
-
-        #region Idle End
-
-        /// <summary>
-        /// 무조작 종료. _idleEndSeconds 가 0 이면 비활성. 입력·정지·긴 프레임 처리는 InputIdleTracker 가 한다.
-        /// </summary>
-        private void UpdateIdleEnd()
-        {
-            if (!_isGameStarted || _isGameEnded || _idleEndSeconds <= 0f) return;
-
-            var tracker = Singletons.Get<InputIdleTracker>();
-            float idleSince = Mathf.Max(tracker.LastInputAt, _gameStartedAt);
-            if (tracker.Now - idleSince < _idleEndSeconds) return;
-
-            Log.Info($"[InGameManager::UpdateIdleEnd] idle for {_idleEndSeconds}s - ending game");
-            OnGameEnded(false);
         }
 
         #endregion
