@@ -67,7 +67,7 @@ Playworks(Luna SDK)로 빌드하는 모바일 게임 **플레이어블 광고** 
 
 ## 네임스페이스 — 폴더 = 네임스페이스
 
-`Assembly-CSharp` 하나다 (asmdef 없음). **하위 폴더는 1단계까지만** 네임스페이스로 쓴다 (`Core/UI/Effect/` → `Core.UI`).
+`Assembly-CSharp` 하나다 (asmdef 없음). **하위 폴더는 1단계까지만** 네임스페이스로 쓴다 (`InGame/UI/` → `InGame`).
 
 | 폴더 (`Assets/_Frameworks/Scripts/` 기준) | 네임스페이스 | 내용 |
 |------|-------------|------|

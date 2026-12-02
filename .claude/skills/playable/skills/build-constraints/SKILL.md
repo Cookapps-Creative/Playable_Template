@@ -25,7 +25,7 @@ description: Use before writing, editing, or reviewing any code, scene, prefab, 
 | 영역 | 금지 | 대신 |
 |------|------|------|
 | 문법 | `record`, C# 8+ 패턴 매칭 확장, 인덱스/범위(`^`/`..`), async 스트림, 기본 인터페이스 메서드, `goto`, 소멸자 | 일반 class/struct, `is T x`·switch 문, `OnDestroy` |
-| 스레드·async | `Thread`·멀티스레딩. `async`/`await` 는 빌드는 되지만 브라우저 타이머로 돌아 프레임·`timeScale`·일시정지와 무관하다 → 게임플레이 로직에 쓰지 않는다 | 코루틴·`CoroutineUtils`·콜백 |
+| 스레드·async | `Thread`·멀티스레딩. `async`/`await` 는 빌드는 되지만 브라우저 타이머로 돌아 프레임·`timeScale`·일시정지와 무관하다 → 게임플레이 로직에 쓰지 않는다 | 코루틴·`CoroutineUtils`·콜백. `CoroutineUtils.Call*` 은 코루틴 없이 int id 를 돌려준다 — 취소는 `Cancel(id)`, 씬 오브젝트에 묶이면 `owner` 를 넘긴다 |
 | 네트워크·저장소 | `UnityWebRequest`, `HttpClient`, `PlayerPrefs`, 파일 I/O | 모든 에셋은 빌드에 포함 |
 | 비동기 로드 | `Resources.LoadAsync`, `LoadSceneAsync`, Addressables | `ResourceManager.Load<T>()`, 동기 `SceneManager.LoadScene` |
 | 실행 순서 | `[DefaultExecutionOrder]`·Script Execution Order (Luna 에서 동작하지 않는다) | Awake 에서 다른 매니저 값을 읽지 않는다 |

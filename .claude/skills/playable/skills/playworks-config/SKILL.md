@@ -47,7 +47,7 @@ public float SFXVolume = 1.0f;
 
 | 카테고리 | 위치 | 필드 |
 |------|------|------|
-| `GameplayConfig` | `Common/Config/` (게임) | `TimeScale`, `IdleEndSeconds`(무조작 종료, 0=끔), `IdleHintSeconds`(유휴 힌트까지 시간, 0=끔) |
+| `GameplayConfig` | `Common/Config/` (게임) | `TimeScale` |
 | `AudioConfig` | `Playworks/Config/` | `BGMVolume`, `SFXVolume` |
 | `LocalizationConfig` | `Playworks/Config/` | `TargetLanguage` |
 | `SafeAreaConfig` | `Playworks/Config/` | 여백 4종(%) |

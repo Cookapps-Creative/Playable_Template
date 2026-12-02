@@ -81,7 +81,7 @@ playable/
 | 매니저 추가/이름 변경 | `singleton`, `project-layout`(아키텍처·네임스페이스 표) |
 | 폴더·네임스페이스 구조 변경 | `project-layout` |
 | 씬 구성 변경 | `scene-structure` |
-| UI 공통 컴포넌트·이펙트 추가 | `ui-system` (`references/ui-effects.md`) |
+| UI 공통 컴포넌트 추가, 이펙트 작성 원칙 | `ui-system` (`references/ui-effects.md`) |
 | 언어·테이블 구조 변경 | `localization` |
 | 프레임워크 공개 API 시그니처 변경 | 해당 영역 스킬 |
 | 공개 멤버·Config 필드 제거·개명 | 이름으로 스킬 폴더를 검색해 걸린 스킬 전부 (`git grep -n -i "<이름>" -- .claude/skills/playable`) |

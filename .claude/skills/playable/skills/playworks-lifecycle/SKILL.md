@@ -30,7 +30,7 @@ description: Use when wiring the ad's start/end into the Playworks (Luna) runtim
 ```
 InGameManager.OnGameStarted()            첫 유저 인터랙션
   → PlayworksManager.OnGameStarted()     Luna.Unity.LifeCycle.GameStarted() + 분석 GameStart
-InGameManager.OnGameEnded(isCleared)     클리어 / 실패 / 무조작 종료
+InGameManager.OnGameEnded(isCleared)     클리어 / 실패
   → PlayworksManager.OnEndCardShown()    분석 EndCardShown
   → PlayworksManager.OnGameEnded(bool)   분석 Cleared/Failed → Luna.Unity.LifeCycle.GameEnded()
 ```
@@ -58,9 +58,10 @@ Luna.Unity.LifeCycle.OnResume → PlayworksManager.OnLunaResumed → GamePause.R
 
 - `Button.onClick` → `PlayworksManager.InstallFullGame()`. SDK 호출(`#if UNITY_LUNA` `Luna.Unity.Playable.InstallFullGame()`)은 PlayworksManager 안에 있다. 에디터에선 로그만.
 - `Scripts/Playworks/` 에 있어 씬·네임스페이스에 묶이지 않는다 — Title/Lobby 등 어느 씬의 버튼에도 그대로 붙인다.
-- 기본 배치: `InGameHUD` 의 `CTA/CTAButtonImg`·`LogoImg`(상시), `EndCardUI` 의 `ClearRoot/CTAButtonImg`·`FailRoot/CTAButtonImg`(결과 버튼),
-  `EndCardUI` 의 `DimmedBgImg`(일반 `Button` + `CTAButton` — 엔드카드에서는 화면 아무 곳이나 탭해도 설치로 간다. 광고 네트워크 must-have).
-- 버튼 문구는 `LabelImg` 의 `LocalizedUIImage`(SpriteTable 키)로 — 템플릿은 키가 비어 있으니 게임에서 채운다. 다른 곳에 CTA 가 더 필요하면 같은 구성을 복제한다.
+- 템플릿 UI 프리팹은 스캐폴드라 **CTA 가 배치돼 있지 않다.** 프로젝트가 채운다:
+  - `EndCardUI`: 화면 아무 곳이나 탭하면 설치로 가는 영역(화면을 덮는 일반 `Button` + `CTAButton`) — 광고 네트워크 must-have. 결과 버튼에도 `CTAButton`.
+  - 필요하면 `InGameHUD` 에 상시 CTA·로고.
+- 버튼 문구는 `LocalizedUIImage`(SpriteTable 키)나 `LocalizedTextTMP` 로 (→ `localization`).
 
 ## `#if UNITY_LUNA` 와 에디터 스텁
 

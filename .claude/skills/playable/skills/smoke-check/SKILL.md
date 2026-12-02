@@ -27,12 +27,15 @@ allowed-tools: Read, Glob, Grep, Bash(git *), Bash(unity *)
 - CLI 의 도구 인수는 `--level warn` 형식으로 쓴다 (`console level=warn` 은 `INVALID_COMMAND_ARGS` 로 실패한다).
   `--result-only` 를 붙이면 봉투(command·parameters·target) 없이 결과만 나온다.
 - 플레이 중·컴파일 중이거나 저장하지 않은 씬이 있으면 끼어들지 않는다. 씬 저장은 부르지 않는다.
+- 프리팹·씬을 저장하기 직전에 `git status --short -- Assets` 를 다시 본다. 시작할 때와 다르면 다른 사람이 같은 파일을 고치는 중일 수 있으니 저장하지 말고 돌려준다.
+- 플레이 뷰가 Device Simulator 일 수 있다 (`PlayModeWindow.GetViewType()`). 해상도·방향 확인은 GameView 를 전제로 하지 말고 `Screen.orientation` 을 바꿨다가 되돌린다.
 - 연결 실패·Safe Mode 는 `unity:unity-cli`. 도구 표는 [references/verification.md](references/verification.md).
 
 ## Step 1: 컴파일
 
 - `recompile` → `recompile_status` 가 `completed`/`up_to_date` → `console_status` 의 `compilationFailed` 가 false.
 - 끝났는지는 `status` 값으로만 판단한다. `recompile_status` 응답에는 컴파일 중에도 `"failed": false` 가 항상 들어 있어, `failed` 문자열로 종료를 잡으면 첫 응답에서 빠져나온다.
+- 파일을 고친 직후의 `recompile` 은 자동 리프레시와 겹쳐 실패하거나, `recompile_status` 가 이전 결과를 돌려줄 수 있다. 실패 여부는 `console` 응답의 `groundTruth`(`compilationFailed`·`consoleErrors`)로 다시 보고, 그래도 애매하면 바꾼 멤버가 로드됐는지 `eval` 리플렉션으로 확인한다.
 - 컴파일 에러가 있으면 즉시 **FAIL**.
 - 에디터를 열 수 없으면 `NOT RUN` 으로 기록한다. NOT RUN 은 FAIL 이 아니고 PASS 도 아니다.
 
@@ -52,6 +55,8 @@ unity command eval 'Utils.PlayworksBuildValidator.Run();' --project-path "<프�
 컴파일과 검증기가 통과해도 여기까지 해야 확인이다 (`work-rules` 3번).
 
 - `editor_play` 뒤 변경이 닿는 화면까지 가서 바꾼 동작을 직접 밟는다. 정상 경로 하나와 실패·중단 경로 하나 이상 (예: 종료 뒤 중복 종료 호출, 닫았다 다시 열기, Luna 일시정지 중 입력).
+- `simulate_key`/`simulate_pointer` 는 Input System 전용이라 이 프로젝트(Input Manager Old)에서는 거부된다.
+- `eval` 안에서 try/catch 로 잡은 예외는 콘솔에 남지 않는다. 잡았다면 반환값에 담아 "콘솔 Error" 수에 합친다.
 - 입력을 흉내 낼 수 없으면 `eval` 로 진입점을 부른다. `eval` 은 statement block 이라 `using` 이 안 되므로 타입을 완전 수식한다.
   ```csharp
   var m = Core.Singletons.Get<InGame.InGameManager>(); m.OnGameStarted(); m.OnGameEnded(true);
@@ -59,7 +64,7 @@ unity command eval 'Utils.PlayworksBuildValidator.Run();' --project-path "<프�
 - 본 것을 적는다: 콘솔의 새 Error·예외 수, 화면이 의도대로인지(`capture_game_view`, Overlay UI 포함은 `source=screen`), 어떤 입력에 어떤 반응이 있었는지.
 - **에디터가 전면 창이 아니면 플레이 모드 프레임이 진행되지 않는다.** 동기 코드(로그, UI 열기)는 실행되지만 트윈·코루틴·`Update` 가 멈춰 버그처럼 보인다.
   시간이 흘러야 보이는 것을 확인하기 전에 `Time.frameCount` 가 두 `eval` 사이에 늘어나는지 보고, 늘지 않으면 한 `eval` 안에서
-  `for (int i = 0; i < 250; i++) UnityEditor.EditorApplication.Step();` 으로 진행시킨다. `Step()` 이 남기는 일시정지는 `editor_stop` 뒤
+  `for (int i = 0; i < 250; i++) UnityEditor.EditorApplication.Step();` 으로 진행시킨다 (1회 = 0.02초, scaled·unscaled 동일). `Step()` 이 남기는 일시정지는 `editor_stop` 뒤
   `UnityEditor.EditorApplication.isPaused = false;` 로 되돌린다. Run In Background 는 프로젝트 설정이라 켜지 않는다.
 - 콘솔을 읽을 때는 스택 트레이스 때문에 출력이 크다. `clear_console` 뒤 필요한 구간만 읽거나, `eval` 안에서 `Application.logMessageReceived` 로 로그를 모아 반환값으로 받는다.
 - CLI 의 `eval` 응답은 보낸 코드를 그대로 되돌려 주고, 반환 문자열은 줄바꿈이 이스케이프된 **한 줄**이다. 줄 단위로 자르면(`cut`, `head`) 결과를 잃는다 — `--result-only` 로 반환값만 받거나, 파일로 받은 뒤 `result.result` 만 뽑는다.

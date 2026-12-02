@@ -17,7 +17,7 @@ description: Use when creating or editing UI code, UI prefabs, or canvases in th
 **핵심 파일** (네임스페이스 `Core.UI`)
 - `Core/UI/BaseUI.cs`(`BaseUI`/`BaseUIData`) · `BaseUIManager.cs`
 - 씬 — `InGame/UI/InGameUI.cs`, `InGameUIManager.cs`
-- 보조 — `SafeArea`, `SafeAreaBleed`, `FitContentScaler`, `TweenButton`, `TMPGradientOffset`, `UIParticle`, `UITiledRawImage`, `Core/UI/Effect/*`
+- 보조 — `SafeArea`, `SafeAreaBleed`, `FitContentScaler`, `TweenButton`, `TMPGradientOffset`, `UIParticle`, `UITiledRawImage`
 
 ## Critical Rules
 
@@ -48,18 +48,20 @@ public class EndCardUIData : BaseUIData { public bool IsCleared; }
 
 public class EndCardUI : InGameUI
 {
-    [SerializeField] private GameObject _clearGO;
+    private EndCardUIData _data;
 
     public override void SetInfo(BaseUIData uiData)
     {
         base.SetInfo(uiData);
-        var data = uiData as EndCardUIData;
-        if (data == null)
-        {
+        _data = uiData as EndCardUIData;
+        if (_data == null)
             Log.Error("[EndCardUI::SetInfo] EndCardUIData is null.");
-            return;
-        }
-        _clearGO.SetActive(data.IsCleared);
+    }
+
+    public override void ShowUI()
+    {
+        base.ShowUI();
+        // 성공 / 실패 연출은 프로젝트에서 여기에 채운다 (_data.IsCleared)
     }
 }
 ```
@@ -96,14 +98,19 @@ public override void SetInfo(BaseUIData uiData)
 
 `CloseUI` 시 `Clear`(다음 `SetInfo` 에서 재구독), `OnDestroy` 시 `Dispose`. UI 파괴까지 살아야 하면 `.AddTo(this)`.
 
-## UI 이펙트 · Luna 렌더링 제약
+## 템플릿 UI 는 스캐폴드다
 
-`Core/UI/Effect/` 에 **텍스처 0장, 코드 구동** 이펙트가 있다 — `UIBreath`, `UIPulse`, `UIShineSweep`, `UIGlint`, `UIGlowHalo`,
-`UIGhostTrail`, `UISmokeTransition`, `UIWispEmitter`, `SparkleFallEffect`. 새 연출 전에 재사용을 검토한다.
-파티클 한두 개짜리 반복 연출(빛 번짐·원 맥박)은 `UIParticle` 보다 `UIPulse` 가 싸다 — 시뮬레이션·메시 재생성 없이 크기·알파만 바꾼다.
+- `InGameHUD` / `TutorialUI` / `EndCardUI` 프리팹은 루트와 빈 `Contents` 만 있고, 스크립트도 열기·닫기·데이터 전달만 한다. 화면 구성과 연출은 프로젝트가 채운다.
+- 템플릿에는 UI 이펙트 컴포넌트가 없다. 필요하면 프로젝트에서 만든다 (원칙은 [references/ui-effects.md](references/ui-effects.md)).
+- **프로젝트가 반드시 채울 것**
+  - `TutorialUI`: 화면 전체를 덮는 raycast 대상 Graphic(투명 `Image` 등). 없으면 `IPointerDownHandler` 가 탭을 받지 못해 게임이 시작되지 않는다.
+  - `EndCardUI`: 화면 아무 곳이나 탭하면 설치로 가는 영역(일반 `Button` + `CTAButton`)과 CTA 버튼 — 광고 네트워크 must-have (→ `playworks-lifecycle`).
+- 프리팹을 줄이거나 비울 때는 그 UI 스크립트의 `[SerializeField]` 참조와 탭 전제(raycast Graphic)를 같이 정리한다 — 비어 있는 참조는 열 때 예외가 된다.
+
+## Luna 렌더링 제약
 
 - **UGUI 스텐실 `Mask` 클리핑이 Luna 빌드에서 제대로 렌더되지 않는다** → 영역을 벗어나지 않는 쿼드/`uvRect`.
-  (Luna 문서는 Stencil 지원·`RectMask2D` 불완전이라고 하지만, 실제 빌드에서 마스크가 새던 경험으로 정한 규칙 — `UIShineSweep` 주석 참고. 꼭 필요하면 빌드로 확인 후 쓴다)
+  (Luna 문서는 Stencil 지원·`RectMask2D` 불완전이라고 하지만, 실제 빌드에서 마스크가 새던 경험으로 정한 규칙. 꼭 필요하면 빌드로 확인 후 쓴다)
 - **캔버스를 동적/정적으로 나눠도 Luna 에서는 이득이 없다.** Unity 와 달리 캔버스가 자식 메시를 합치지 않고 Graphic 마다 자기 메시를 따로 들며 더러워진 것만 리빌드한다. 드로우 수 = Graphic 수. 줄이려면 Graphic 개수를 줄이고, 숨길 UI 는 `Canvas.enabled = false`, 자주 바뀌는 요소에 `LayoutGroup`/`ContentSizeFitter` 를 붙이지 않는다.
 - **커스텀 UI 셰이더가 Luna 빌드에서 그려지지 않는다**(에디터는 정상) → 기본 UI 셰이더 + CPU 로 구운 텍스처.
   예외는 TMP 셰이더의 `_LunaTmpFix` 패치 하나다 (→ `localization`). 다른 셰이더 수정의 근거로 쓰지 않는다.
@@ -130,5 +137,5 @@ public override void SetInfo(BaseUIData uiData)
 ## References
 
 - [references/canvas-and-components.md](references/canvas-and-components.md) — 카메라 스택, Layer/SortingLayer, 보조 컴포넌트, 페이드, FPS
-- [references/ui-effects.md](references/ui-effects.md) — 이펙트 컴포넌트 목록과 사용 메모
+- [references/ui-effects.md](references/ui-effects.md) — 프로젝트에서 UI 이펙트를 만들 때의 원칙
 - `tweening` · `reactive` · `playworks-build`(EventSystem·렌더링 제약) · `playworks-config`(`SafeAreaConfig`)

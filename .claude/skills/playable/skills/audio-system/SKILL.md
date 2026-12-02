@@ -44,7 +44,7 @@ MainMixer
        └─ SFX   (Exposed: SFXVolume)
 ```
 
-- BGM 은 전용 `AudioSource` 1개(loop), SFX 는 큐 기반 풀(초기 5개, 자동 증설, 클립 길이+delay 뒤 `CoroutineUtils` 실제 시간으로 자동 반환).
+- BGM 은 전용 `AudioSource` 1개(loop), SFX 는 큐 기반 풀(초기 5개, 자동 증설, 클립 길이+delay 뒤 `AudioManager.Update` 의 `ReturnFinishedSFX` 가 실제 시간 기준으로 자동 반환).
 - **같은 SFX 가 0.05초(`SFX_MIN_INTERVAL`) 안에 다시 불리면 무시**한다 — 광역 피격이 한 소리로 들리게. 의도적 연타음은 간격을 그 이상으로.
 - 클립 표·오디오 소스 준비는 `EnsureReady()` 가 Awake 와 첫 `Play*` 양쪽에서 한다 — Luna 는 Awake 순서가 달라 Awake 전에 재생이 불릴 수 있다.
 - **첫 입력 전에는 브라우저가 소리를 내지 않는다** — `AudioManager` 가 `InputIdleTracker.InputReceived` 로 잠금을 풀 때까지 `PlayBGM` 은 보류(첫 입력에 재생), `PlaySFX` 는 버린다. 게임 코드가 신경 쓸 것 없음.
