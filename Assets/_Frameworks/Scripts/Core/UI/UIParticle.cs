@@ -33,7 +33,8 @@ namespace Core.UI
         [SerializeField] private bool _isUseRendererMaterial;
 
         private ParticleSystemRenderer _psRenderer;
-        private Vector2 _pivot;
+        private float _pivotX;
+        private float _pivotY;
         private Texture _resolvedTexture;
         private int _lastCount;
         private bool _isFailed;
@@ -42,8 +43,14 @@ namespace Core.UI
         private bool _isLocal;
         private float _sizeScale;
         // 캔버스 평면의 가로·세로 축을 이 RectTransform 로컬로 옮긴 값 (오브젝트가 회전돼 있어도 쿼드는 화면을 향한다)
-        private Vector3 _localRight;
-        private Vector3 _localUp;
+        private float _rightX, _rightY, _rightZ;
+        private float _upX, _upY, _upZ;
+        // 파티클 위치 → 이 RectTransform 로컬 (3x4 행렬)
+        private float _m00, _m01, _m02, _m03;
+        private float _m10, _m11, _m12, _m13;
+        private float _m20, _m21, _m22, _m23;
+        // Graphic.color
+        private float _tintR, _tintG, _tintB, _tintA;
         private ParticleSystem.TextureSheetAnimationModule _sheet;
         private int _frameCount;
 
@@ -57,14 +64,6 @@ namespace Core.UI
         private bool _hasLimitDampen;
         private float _baseDampen;
     #endif
-
-        private static readonly Vector2[] s_corners =
-        {
-            new Vector2(-0.5f, -0.5f),
-            new Vector2(-0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, -0.5f),
-        };
 
         public override Texture mainTexture
         {
@@ -155,11 +154,12 @@ namespace Core.UI
             _isLocal = _particleSystem.main.simulationSpace == ParticleSystemSimulationSpace.Local;
             _sizeScale = (_isLocal ? _particleSystem.transform.lossyScale.x : 1f) * _scale;
             Transform axis = canvas != null ? canvas.rootCanvas.transform : rectTransform;
-            _localRight = rectTransform.InverseTransformVector(axis.right);
-            _localUp = rectTransform.InverseTransformVector(axis.up);
+            CacheFrame(axis);
             _sheet = _particleSystem.textureSheetAnimation;
             _frameCount = GetFrameCount(_sheet);
-            _pivot = _psRenderer.pivot;
+            Vector3 pivot = _psRenderer.pivot;
+            _pivotX = pivot.x;
+            _pivotY = pivot.y;
             
             // 여기서 난 예외는 캔버스 리빌드 전체를 멈춰 같은 캔버스의 UI 가 통째로 안 그려진다 - 이 컴포넌트만 끈다
             try
@@ -176,6 +176,26 @@ namespace Core.UI
                 vh.Clear();
                 Log.Error("[UIParticle::OnPopulateMesh] 파티클 메시 생성 실패, 비활성화합니다: " + name + " / " + e.Message);
             }
+        }
+
+        // 이번 OnPopulateMesh 동안 바뀌지 않는 변환·축·색을 float 로 풀어 둔다
+        private void CacheFrame(Transform axis)
+        {
+            // 기존 TransformPoint(로컬 시뮬레이션) → InverseTransformPoint 두 단계를 행렬 하나로 합친다
+            Matrix4x4 m = rectTransform.worldToLocalMatrix;
+            if (_isLocal)
+                m = m * _particleSystem.transform.localToWorldMatrix;
+            _m00 = m.m00; _m01 = m.m01; _m02 = m.m02; _m03 = m.m03;
+            _m10 = m.m10; _m11 = m.m11; _m12 = m.m12; _m13 = m.m13;
+            _m20 = m.m20; _m21 = m.m21; _m22 = m.m22; _m23 = m.m23;
+
+            Vector3 right = rectTransform.InverseTransformVector(axis.right);
+            Vector3 up = rectTransform.InverseTransformVector(axis.up);
+            _rightX = right.x; _rightY = right.y; _rightZ = right.z;
+            _upX = up.x; _upY = up.y; _upZ = up.z;
+
+            Color tint = color;
+            _tintR = tint.r; _tintG = tint.g; _tintB = tint.b; _tintA = tint.a;
         }
 
     #if UNITY_LUNA
@@ -200,19 +220,20 @@ namespace Core.UI
             {
                 int i3 = i * 3;
                 int i4 = i * 4;
-                var position = new Vector3(positions[i3], positions[i3 + 1], positions[i3 + 2]) / positionScale;
-                var size = new Vector2(sizes[i3], sizes[i3 + 1]);
-                var tint = new Color(colors[i4], colors[i4 + 1], colors[i4 + 2], colors[i4 + 3]);
                 float age = elapsed[i] / Mathf.Max(lifetimes[i], 0.0001f);
                 // Luna 의 StartFrame 채널은 프레임 단위
                 float startFrame = startFrames[i] / _frameCount;
-                AddQuad(vh, position, size, rotations[i3 + 2], tint, age, (uint)seeds[i], startFrame);
+                AddQuad(vh,
+                    positions[i3] / positionScale, positions[i3 + 1] / positionScale, positions[i3 + 2] / positionScale,
+                    sizes[i3], sizes[i3 + 1], rotations[i3 + 2],
+                    colors[i4], colors[i4 + 1], colors[i4 + 2], colors[i4 + 3],
+                    age, (uint)seeds[i], startFrame);
             }
             return count;
         }
         
         // Luna는 로컬 시뮬레이션 위치에 스케일을 미리 곱해 둔다.
-        // AddQuad의 TransformPoint가 다시 곱하므로 나눠서 Unity와 같은 로컬 좌표로 되돌린다
+        // AddQuad의 변환 행렬(localToWorld)이 다시 곱하므로 나눠서 Unity와 같은 로컬 좌표로 되돌린다
         private float LunaPositionScale()
         {
             if (!_isLocal) return 1f;
@@ -238,38 +259,64 @@ namespace Core.UI
                 float rand = ToRandom(p.randomSeed);
                 float age = 1f - p.remainingLifetime / Mathf.Max(p.startLifetime, 0.0001f);
                 float startFrame = Evaluate(_sheet.startFrame, 0f, rand);
-                AddQuad(vh, p.position, p.GetCurrentSize3D(_particleSystem), p.rotation,
-                    p.GetCurrentColor(_particleSystem), age, p.randomSeed, startFrame);
+                Vector3 position = p.position;
+                Vector3 size = p.GetCurrentSize3D(_particleSystem);
+                Color particleColor = p.GetCurrentColor(_particleSystem);
+                AddQuad(vh, position.x, position.y, position.z, size.x, size.y, p.rotation,
+                    particleColor.r, particleColor.g, particleColor.b, particleColor.a,
+                    age, p.randomSeed, startFrame);
             }
             return count;
         }
     #endif
 
-        private void AddQuad(VertexHelper vh, Vector3 position, Vector2 size, float rotation, Color particleColor,
-            float age, uint seed, float startFrame)
+        // 위치·크기·색을 float 로 받아 쿼드 하나를 추가한다
+        private void AddQuad(VertexHelper vh, float px, float py, float pz, float sizeX, float sizeY, float rotation,
+            float r, float g, float b, float a, float age, uint seed, float startFrame)
         {
-            Vector3 world = _isLocal ? _particleSystem.transform.TransformPoint(position) : position;
-            Vector3 center = rectTransform.InverseTransformPoint(world);
-            size *= _sizeScale;
-            Color32 tint = particleColor * color;
+            float cx = _m00 * px + _m01 * py + _m02 * pz + _m03;
+            float cy = _m10 * px + _m11 * py + _m12 * pz + _m13;
+            float cz = _m20 * px + _m21 * py + _m22 * pz + _m23;
+            sizeX *= _sizeScale;
+            sizeY *= _sizeScale;
+            var tint = new Color32(ToByte(r * _tintR), ToByte(g * _tintG), ToByte(b * _tintB), ToByte(a * _tintA));
 
             // 파티클 회전(도)은 화면 기준 시계 방향이 양수
             float rad = -rotation * Mathf.Deg2Rad;
             float cos = Mathf.Cos(rad);
             float sin = Mathf.Sin(rad);
 
-            Vector4 uv = GetFrameUV(age, seed, startFrame);
+            float u0, v0, u1, v1;
+            GetFrameUV(age, seed, startFrame, out u0, out v0, out u1, out v1);
+
             int start = vh.currentVertCount;
-            for (int c = 0; c < 4; c++)
-            {
-                float x = (s_corners[c].x + _pivot.x) * size.x;
-                float y = (s_corners[c].y + _pivot.y) * size.y;
-                Vector3 pos = center + _localRight * (x * cos - y * sin) + _localUp * (x * sin + y * cos);
-                var vuv = new Vector2(s_corners[c].x < 0f ? uv.x : uv.z, s_corners[c].y < 0f ? uv.y : uv.w);
-                vh.AddVert(pos, tint, vuv);
-            }
+            AddCorner(vh, cx, cy, cz, -0.5f, -0.5f, sizeX, sizeY, cos, sin, tint, u0, v0);
+            AddCorner(vh, cx, cy, cz, -0.5f, 0.5f, sizeX, sizeY, cos, sin, tint, u0, v1);
+            AddCorner(vh, cx, cy, cz, 0.5f, 0.5f, sizeX, sizeY, cos, sin, tint, u1, v1);
+            AddCorner(vh, cx, cy, cz, 0.5f, -0.5f, sizeX, sizeY, cos, sin, tint, u1, v0);
             vh.AddTriangle(start, start + 1, start + 2);
             vh.AddTriangle(start + 2, start + 3, start);
+        }
+
+        private void AddCorner(VertexHelper vh, float cx, float cy, float cz, float cornerX, float cornerY,
+            float sizeX, float sizeY, float cos, float sin, Color32 tint, float u, float v)
+        {
+            float x = (cornerX + _pivotX) * sizeX;
+            float y = (cornerY + _pivotY) * sizeY;
+            float along = x * cos - y * sin;
+            float across = x * sin + y * cos;
+            vh.AddVert(
+                new Vector3(cx + _rightX * along + _upX * across,
+                            cy + _rightY * along + _upY * across,
+                            cz + _rightZ * along + _upZ * across),
+                tint,
+                new Vector2(u, v));
+        }
+
+        // Color → Color32 암묵 변환과 같은 반올림
+        private static byte ToByte(float v)
+        {
+            return (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);
         }
 
         private static int GetFrameCount(ParticleSystem.TextureSheetAnimationModule sheet)
@@ -281,10 +328,14 @@ namespace Core.UI
 
         // (xMin, yMin, xMax, yMax). Texture Sheet Animation 이 꺼져 있으면 텍스처 전체.
         // age 는 수명 진행도(0~1), startFrame 은 0~1 로 정규화된 시작 프레임
-        private Vector4 GetFrameUV(float age, uint seed, float startFrame)
+        private void GetFrameUV(float age, uint seed, float startFrame,
+            out float xMin, out float yMin, out float xMax, out float yMax)
         {
             if (!_sheet.enabled || _sheet.mode != ParticleSystemAnimationMode.Grid)
-                return new Vector4(0f, 0f, 1f, 1f);
+            {
+                xMin = 0f; yMin = 0f; xMax = 1f; yMax = 1f;
+                return;
+            }
 
             int tilesX = Mathf.Max(1, _sheet.numTilesX);
             int tilesY = Mathf.Max(1, _sheet.numTilesY);
@@ -307,8 +358,10 @@ namespace Core.UI
             // 시트의 0행은 텍스처 맨 위
             float w = 1f / tilesX;
             float h = 1f / tilesY;
-            float yMin = 1f - (row + 1) * h;
-            return new Vector4(col * w, yMin, (col + 1) * w, yMin + h);
+            xMin = col * w;
+            yMin = 1f - (row + 1) * h;
+            xMax = (col + 1) * w;
+            yMax = yMin + h;
         }
 
         private static float ToRandom(uint seed)

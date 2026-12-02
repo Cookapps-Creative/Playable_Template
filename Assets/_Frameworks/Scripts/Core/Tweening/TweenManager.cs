@@ -104,8 +104,10 @@ namespace Core.Tweening
         {
             if (!HasInstance) return;
 
-            foreach (var item in Instance._items)
-                item.Kill();
+            // foreach 는 Bridge 에서 열거자 객체를 만든다
+            var items = Instance._items;
+            for (int i = 0; i < items.Count; i++)
+                items[i].Kill();
         }
 
         private void Update()
@@ -118,15 +120,21 @@ namespace Core.Tweening
             float unscaledDeltaTime = UnityEngine.Mathf.Min(
                 UnityEngine.Time.unscaledDeltaTime, UnityEngine.Time.maximumDeltaTime);
 
+            // List 인덱서는 Bridge 에서 메서드 호출 + 범위 검사다. 항목당 한 번만 읽어 지역 변수로 쓴다
             for (int i = _items.Count - 1; i >= 0; i--)
             {
-                float dt = _items[i].UseUnscaledTime ? unscaledDeltaTime : deltaTime;
-                _items[i].Tick(dt);
-                if (_items[i].IsComplete || _items[i].IsKilled)
-                {
-                    _items[i] = _items[_items.Count - 1];
-                    _items.RemoveAt(_items.Count - 1);
-                }
+                if (i >= _items.Count) continue;   // 앞선 Tick 의 콜백이 목록을 줄였을 수 있다
+
+                ITweenable item = _items[i];
+                item.Tick(item.UseUnscaledTime ? unscaledDeltaTime : deltaTime);
+                if (!item.IsComplete && !item.IsKilled) continue;
+
+                // Tick 중 Detach 로 자리가 바뀌었으면 다른 항목을 지우지 않도록 같은 객체일 때만 뺀다 (남은 것은 다음 프레임에 빠진다)
+                if (i >= _items.Count || !ReferenceEquals(_items[i], item)) continue;
+
+                int last = _items.Count - 1;
+                _items[i] = _items[last];
+                _items.RemoveAt(last);
             }
         }
     }
