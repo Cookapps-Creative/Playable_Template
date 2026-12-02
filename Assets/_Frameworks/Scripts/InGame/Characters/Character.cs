@@ -8,23 +8,23 @@ using InGame.Interface;
 namespace InGame.Characters
 {
     /// <summary>
-    /// [템플릿] 전투 유닛 공용 베이스 — Player / Companion / Enemy 의 부모.
-    /// - Hp 관리 (ReactiveValue) + IDamageable 구현
-    /// - 스탯: 인스펙터의 CharacterStats 에셋(공유 원본, 읽기 전용) → CharacterRuntimeStats(인스턴스 사본, 버프 등 수정 대상)
-    /// - `PooledObject` 를 상속해 ObjectPool 과 연동 가능. 풀에서 꺼낼 때마다 HP 가 max 로 자동 리셋.
-    ///   (Player 가 풀을 쓰지 않는 프로젝트에서도 비활성 API 일 뿐 비용 없음)
+    /// [템플릿] 전투 유닛 공용 베이스 (Player / Companion / Enemy). HP 와 IDamageable 을 가진다.
+    /// - 스탯은 CharacterStats 에셋(공유 원본, 읽기 전용)을 CharacterRuntimeStats(스탯 사본)로 복사해 쓴다.
+    /// - 스탯 사본과 HP 는 Awake 와 대여마다 채운다 — 풀 없이 씬에 둔 캐릭터도 동작한다.
+    /// - 확장은 OnSpawned / OnDespawned 로 한다. 풀 객체는 반납돼도 파괴되지 않으므로
+    ///   대여 중 시작한 CoroutineUtils 타이머는 OnDespawned 에서 Cancel(id) 한다.
     /// 공통 로직(애니메이션, 이펙트 등)은 프로젝트에서 여기에 추가한다.
     /// </summary>
-    public abstract class Character : PooledObject, IDamageable
+    public abstract class Character : PooledObject, IDamageable, IPoolCallbacks
     {
         [Tooltip("종류별 스탯 에셋 (공유 원본 — 런타임에 쓰지 않는다). 종류(Type)도 여기서 결정된다")]
         [SerializeField] protected CharacterStats _stats;
-        /// <summary>스탯 에셋. 하위 클래스는 그룹 타입(EnemyStats 등)으로 캐스팅해 전용 스탯을 읽는다.</summary>
+        /// <summary>스탯 에셋. 전용 스탯은 그룹 타입(EnemyStats 등)으로 캐스팅해 읽는다.</summary>
         public CharacterStats Stats => _stats;
         /// <summary>캐릭터 종류 — 스탯 에셋이 정한다. 미지정이면 None.</summary>
         public ECharacterType Type => _stats != null ? _stats.Type : ECharacterType.None;
 
-        // 런타임 — 인스턴스별 사본. 버프 등은 _runtime 을 고친다 (Runtime 프로퍼티는 읽기용)
+        // 스탯 사본 — 버프 등은 이것을 고친다. MaxHP 를 바꿔도 HP 는 다시 맞추지 않는다.
         protected CharacterRuntimeStats _runtime;
         public CharacterRuntimeStats Runtime => _runtime;
 
@@ -32,30 +32,64 @@ namespace InGame.Characters
         public IReadOnlyReactiveValue<int> CurrentHP => _currentHP;
         public bool IsDead => _currentHP.Value <= 0;
 
+        /// <summary>대여 중에만 살 구독 묶음 (`.AddTo(RentDisposables)`). 반납 시 Clear, 파괴 시 Dispose.</summary>
+        protected readonly CompositeDisposable RentDisposables = new CompositeDisposable();
+
         #region LifeCycle
 
-        /// <summary>풀에서 꺼낼 때마다 스탯 사본을 다시 채우고 HP 를 최대로 되돌린다 — 하위 클래스가 기억할 필요 없이 베이스가 보장한다.</summary>
-        public override void OnGet()
+        /// <summary>생성 시 1회 스탯 사본과 HP 를 채운다.</summary>
+        protected override void Awake()
         {
-            base.OnGet();
-
-            Log.Info($"[Character::OnGet] {gameObject.name}");
+            base.Awake();
 
             LoadStats();
             ResetStats();
+        }
+
+        /// <summary>대여마다 스탯 사본과 HP 를 다시 채운 뒤 활성화하고 OnSpawned 를 부른다.</summary>
+        // sealed: 활성화 전에 채워야 OnEnable·자식도 새 상태를 본다 — 이 순서를 지키도록 확장은 OnSpawned 로만 받는다
+        public sealed override void OnGet()
+        {
+            LoadStats();
+            ResetStats();
+
+            base.OnGet();
+
+            OnSpawned();
+        }
+
+        /// <summary>풀에서 꺼내 활성화된 직후. 풀 경로에서만 불린다.</summary>
+        protected virtual void OnSpawned() { }
+
+        /// <summary>풀로 반납되기 직전(비활성화 전). 풀 경로에서만 불린다.</summary>
+        protected virtual void OnDespawned() { }
+
+        // 대여 시 초기화는 OnGet 이 맡는다
+        void IPoolCallbacks.OnRent() { }
+
+        // PooledObject.OnReturn 과 이름이 겹쳐 명시적으로 구현한다
+        void IPoolCallbacks.OnReturn()
+        {
+            RentDisposables.Clear();
+            OnDespawned();
+        }
+
+        protected virtual void OnDestroy()
+        {
+            RentDisposables.Dispose();
         }
 
         #endregion
 
         #region Stats
 
-        /// <summary>런타임 스탯 객체 생성. 그룹 전용 런타임 값이 있으면 하위 클래스가 override (Enemy 참고).</summary>
+        /// <summary>스탯 사본 객체를 만든다. 그룹 전용 값이 있으면 override (Enemy 참고).</summary>
         protected virtual CharacterRuntimeStats CreateRuntime()
         {
             return new CharacterRuntimeStats();
         }
 
-        /// <summary>에셋 값을 런타임 사본으로 복사한다. 풀에서 꺼낼 때마다 호출해 이전 버프를 지운다.</summary>
+        /// <summary>에셋 값을 스탯 사본으로 복사한다 (이전 버프가 지워진다).</summary>
         protected virtual void LoadStats()
         {
             if (_stats == null)
@@ -68,7 +102,7 @@ namespace InGame.Characters
             _runtime.Load(_stats);
         }
 
-        /// <summary>HP 를 최대치로 되돌린다. 풀에서 꺼낼 때마다 호출.</summary>
+        /// <summary>HP 를 최대치로 되돌린다.</summary>
         protected virtual void ResetStats()
         {
             _currentHP.Value = _runtime != null ? _runtime.MaxHP : 0;

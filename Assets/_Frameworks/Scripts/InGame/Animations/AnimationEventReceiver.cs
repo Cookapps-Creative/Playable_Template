@@ -8,7 +8,7 @@ namespace InGame.Animations
     /// <summary>
     /// Animator 의 Animation Event 를 수신해서 구독자에게 릴레이.
     /// 각 애니메이션 클립의 이벤트는 `functionName = OnAnimationEvent`, `data = {이벤트명}` 형태로 세팅.
-    /// 소유 컴포넌트(Player / Fortress / Parts 등) 가 `Received` 를 구독해 이벤트명으로 분기.
+    /// 소유 컴포넌트(Player / Enemy 등)가 `Received` 를 구독해 이벤트명으로 분기.
     /// </summary>
     public class AnimationEventReceiver : MonoBehaviour
     {

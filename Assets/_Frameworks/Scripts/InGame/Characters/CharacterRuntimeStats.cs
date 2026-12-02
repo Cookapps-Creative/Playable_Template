@@ -16,7 +16,7 @@ namespace InGame.Characters
 
         public bool IsStationary => MoveSpeed <= 0f;
 
-        /// <summary>에셋 값으로 되돌린다. 풀에서 꺼낼 때마다 호출돼 이전 버프가 지워진다.</summary>
+        /// <summary>에셋 값으로 되돌린다. Character 의 Awake 와 대여마다 호출돼 이전 버프가 지워진다.</summary>
         public virtual void Load(CharacterStats stats)
         {
             MaxHP = stats.MaxHP;
